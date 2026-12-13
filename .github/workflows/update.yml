@@ -1,10 +1,10 @@
-# Rebuilds the site around the clock. To stop it: delete the repository,
+# Rebuilds the site every 12 hours. To stop it: delete the repository,
 # or open the Actions tab, choose this workflow and press "Disable workflow".
 name: Update matches
 
 on:
   schedule:
-    - cron: '4,19,34,49 * * * *'
+    - cron: '17 10,22 * * *' # UTC: 6:17 PM and 6:17 AM in UTC+8
   push:
     branches: [main]
   workflow_dispatch:
@@ -21,7 +21,7 @@ concurrency:
 jobs:
   update:
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 40
     environment:
       name: github-pages
       url: ${{ steps.deploy.outputs.page_url }}

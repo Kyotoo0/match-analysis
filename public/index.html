@@ -196,9 +196,9 @@ function render() {
   for (const m of next) { const d = day(m.start); if (d !== cur) { cur = d; html += `<h2>${esc(d)}</h2>`; } html += card(m); }
   for (const k of tab === 'all' ? Object.keys(data.games) : [tab]) {
     const s = data.games[k];
-    if (s.error) html += `<div class="empty"><b>${GAMES[k]} could not update</b>${esc(s.error)}. Trying again in a few minutes.</div>`;
+    if (s.error) html += `<div class="empty"><b>${GAMES[k]} could not update</b>${esc(s.error)}. Trying again at the next update.</div>`;
     else if (s.loading && !data.matches.some(m => m.game === k)) html += `<div class="empty"><b>Loading ${GAMES[k]}</b>${esc(s.note ?? 'Reading past results. The first time can take several minutes.')}</div>`;
-    else if (!s.loading && !data.matches.some(m => m.game === k)) html += `<div class="empty"><b>No ${GAMES[k]} matches ready</b>No ${k === 'nba' ? 'games in the next two days' : k === 'valorant' ? 'VCT or Masters match has both teams confirmed yet' : 'tier 1 match has both teams confirmed yet'}. This page checks for new ones by itself.</div>`;
+    else if (!s.loading && !data.matches.some(m => m.game === k)) html += `<div class="empty"><b>No ${GAMES[k]} matches ready</b>No ${k === 'nba' ? 'games in the next two days' : k === 'valorant' ? 'VCT or Masters match has both teams confirmed yet' : 'tier 1 match has both teams confirmed yet'}. New ones are added every 12 hours.</div>`;
   }
   if (html !== last) { $('list').innerHTML = html; last = html; }
 }
@@ -207,9 +207,11 @@ document.addEventListener('toggle', e => { const id = e.target.dataset?.id; if (
 $('tabs').addEventListener('click', e => { const b = e.target.closest('button'); if (b) { tab = b.dataset.tab; history.replaceState(null, '', '#' + tab); render(); } });
 
 // Between updates the page itself works out what has started or ended.
+// Esports have no live feed here, so a match is taken as over after its usual longest length.
+const hours = m => m.game === 'nba' ? 7 : { 1: 1.5, 2: 3, 3: 4 }[m.bo] ?? (m.bo ? 6 : 4);
 function tidy() {
   const now = Date.now();
-  data.matches = data.matches.filter(m => !m.done && m.start > now - 7 * 36e5);
+  data.matches = data.matches.filter(m => !m.done && m.start > now - hours(m) * 36e5);
   for (const m of data.matches) if (m.game !== 'nba') m.live = m.start <= now;
 }
 // Live NBA scores come straight from ESPN, every time the page refreshes.
@@ -240,7 +242,7 @@ async function load() {
     await nbaScores();
     tidy();
     const at = Math.max(0, ...Object.values(data.games).map(g => g.updated ?? 0));
-    $('fresh').textContent = at ? (Date.now() - at > 3 * 36e5 ? `Last update ${day(at)}, ${time(at)}` : `Updated ${time(at)}`) : 'Loading for the first time…';
+    $('fresh').textContent = at ? (Date.now() - at > 16 * 36e5 ? `Update is late. Last one: ${day(at)}, ${time(at)}` : `Updated ${time(at)}, refreshes every 12 hours`) : 'Loading for the first time…';
     render();
   } catch { $('fresh').textContent = 'Connection lost. Trying again…'; }
   const busy = data && Object.values(data.games).some(g => g.loading && !g.updated);

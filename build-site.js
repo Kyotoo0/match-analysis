@@ -11,11 +11,11 @@ import * as valorant from './lib/valorant.js';
 
 const ROOT = path.dirname(fileURLToPath(import.meta.url)), OUT = path.join(ROOT, 'dist');
 const GAMES = { nba, cs2, dota2, valorant };
-const LIMIT = 20 * MIN;
+const LIMIT = 12 * MIN;
 
 pruneCache();
 const state = {};
-await Promise.all(Object.entries(GAMES).map(async ([game, mod]) => {
+const build = list => Promise.all(list.map(async ([game, mod]) => {
   const old = readStore('state-' + game);
   let latest = null;
   try {
@@ -33,6 +33,14 @@ await Promise.all(Object.entries(GAMES).map(async ([game, mod]) => {
     console.log(`::warning::${game} could not update: ${e.message}`);
   }
 }));
+await build(Object.entries(GAMES));
+// The next update is 12 hours away, so give a game that failed one more try.
+const again = Object.entries(GAMES).filter(([g]) => state[g].error);
+if (again.length) {
+  console.log('Trying again in 2 minutes: ' + again.map(x => x[0]).join(', '));
+  await new Promise(r => setTimeout(r, 2 * MIN));
+  await build(again);
+}
 
 const failed = Object.values(state).filter(s => s.error).length;
 if (failed === Object.keys(GAMES).length) { console.error('Nothing could be updated; leaving the site as it is.'); process.exit(1); }
