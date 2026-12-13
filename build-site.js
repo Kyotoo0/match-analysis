@@ -1,0 +1,47 @@
+// Builds the online version once: a plain web page plus data.json.
+// GitHub runs this on a schedule, so no computer of yours has to be on.
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { readStore, writeStore, pruneCache, MIN } from './lib/core.js';
+import * as nba from './lib/nba.js';
+import * as dota2 from './lib/dota.js';
+import * as cs2 from './lib/cs2.js';
+import * as valorant from './lib/valorant.js';
+
+const ROOT = path.dirname(fileURLToPath(import.meta.url)), OUT = path.join(ROOT, 'dist');
+const GAMES = { nba, cs2, dota2, valorant };
+const LIMIT = 20 * MIN;
+
+pruneCache();
+const state = {};
+await Promise.all(Object.entries(GAMES).map(async ([game, mod]) => {
+  const old = readStore('state-' + game);
+  let latest = null;
+  try {
+    let timer;
+    await Promise.race([
+      mod.build(d => { latest = d; }, () => {}),
+      new Promise((_, no) => { timer = setTimeout(() => no(new Error('took too long')), LIMIT); }),
+    ]).finally(() => clearTimeout(timer));
+    state[game] = { ...latest, updated: Date.now(), error: null };
+    writeStore('state-' + game, { matches: latest.matches, accuracy: latest.accuracy, updated: state[game].updated });
+    console.log(`${game}: ${latest.matches.length} matches`);
+  } catch (e) {
+    // Keep showing the last good data for this game.
+    state[game] = { matches: old?.matches ?? [], accuracy: old?.accuracy ?? null, updated: old?.updated ?? null, error: e.message };
+    console.log(`::warning::${game} could not update: ${e.message}`);
+  }
+}));
+
+const failed = Object.values(state).filter(s => s.error).length;
+if (failed === Object.keys(GAMES).length) { console.error('Nothing could be updated; leaving the site as it is.'); process.exit(1); }
+
+const games = {};
+for (const [g, s] of Object.entries(state)) games[g] = { loading: false, note: null, error: s.error, updated: s.updated, accuracy: s.accuracy };
+const matches = Object.values(state).flatMap(s => s.matches).filter(m => m.start > Date.now() - 7 * 60 * MIN).sort((a, b) => a.start - b.start);
+fs.mkdirSync(OUT, { recursive: true });
+fs.copyFileSync(path.join(ROOT, 'public', 'index.html'), path.join(OUT, 'index.html'));
+fs.writeFileSync(path.join(OUT, 'data.json'), JSON.stringify({ now: Date.now(), games, matches }));
+console.log(`Built ${matches.length} matches, ${failed} of ${Object.keys(GAMES).length} games failed`);
+process.exit(0);
