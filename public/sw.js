@@ -1,6 +1,6 @@
 // Lets the installed app open without a connection, showing the last picks it saw.
 // Always tries the network first, so the newest picks are shown whenever possible.
-const CACHE = 'match-analysis-v1';
+const CACHE = 'takt-v1';
 const SHELL = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png'];
 
 self.addEventListener('install', e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL)).then(() => self.skipWaiting())); });

@@ -3,13 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Match Analysis</title>
-<meta name="description" content="Win chances and high-probability picks for NBA, PBA, Dota 2, League of Legends, Valorant and Mobile Legends.">
+<title>Takt</title>
+<meta name="description" content="Win chances and high-probability picks for NBA, PBA, Dota 2, League of Legends, CS2, Valorant and Mobile Legends.">
 <meta name="robots" content="noindex">
 <meta name="theme-color" content="#0b1020">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="Matches">
+<meta name="apple-mobile-web-app-title" content="Takt">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
@@ -160,7 +160,7 @@ footer { margin-top: 40px; color: var(--faint); font-size: 12.5px; display: grid
 <div class="wrap">
   <header>
     <div class="logo" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24"><rect x="3" y="12" width="4" height="8" rx="1" fill="#fff"/><rect x="10" y="7" width="4" height="13" rx="1" fill="#dfe6ff"/><rect x="17" y="3" width="4" height="17" rx="1" fill="#ffc43d"/></svg></div>
-    <div class="grow"><h1>Match Analysis</h1><div id="fresh" role="status">Loading…</div></div>
+    <div class="grow"><h1>Takt</h1><div id="fresh" role="status">Loading…</div></div>
     <button id="install" type="button">Install app</button>
   </header>
   <nav class="tabs" id="tabs" aria-label="Sections"></nav>
@@ -168,7 +168,7 @@ footer { margin-top: 40px; color: var(--faint); font-size: 12.5px; display: grid
   <footer>
     <p><b>How to read it.</b> Each % is our estimate, checked against past matches the model had not seen, and never shown higher than what that kind of pick actually hit in testing. An 84% pick still misses about 1 time in 6. A combo only wins if every pick in it hits.</p>
     <p>For information and entertainment only, 18+. Bet only what you can afford to lose.</p>
-    <p>Data: ESPN, <a href="https://www.opendota.com">OpenDota</a>, <a href="https://www.vlr.gg">VLR.gg</a>, <a href="https://liquipedia.net">Liquipedia</a> and <a href="https://lol.fandom.com">Leaguepedia</a> (<a href="https://creativecommons.org/licenses/by-sa/3.0/">CC BY-SA 3.0</a>), <a href="https://en.wikipedia.org">Wikipedia</a> (<a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>).</p>
+    <p>Data: ESPN, <a href="https://www.opendota.com">OpenDota</a>, <a href="https://www.vlr.gg">VLR.gg</a>, <a href="https://liquipedia.net">Liquipedia</a>, <a href="https://lol.fandom.com">Leaguepedia</a> and <a href="https://github.com/ValveSoftware/counter-strike_regional_standings">Valve regional standings</a> (<a href="https://creativecommons.org/licenses/by-sa/3.0/">CC BY-SA 3.0</a>), <a href="https://en.wikipedia.org">Wikipedia</a> (<a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>).</p>
   </footer>
 </div>
 <script>
@@ -177,6 +177,7 @@ const GAMES = {
   pba: { name: 'PBA', cat: 'sports', c: '#3d9bff' },
   dota2: { name: 'Dota 2', cat: 'esports', c: '#ff5544' },
   lol: { name: 'LoL', cat: 'esports', c: '#e3b448' },
+  cs2: { name: 'CS2', cat: 'esports', c: '#2ec4b6' },
   valorant: { name: 'Valorant', cat: 'esports', c: '#ff4f7b' },
   mlbb: { name: 'Mobile Legends', cat: 'esports', c: '#a77bff' },
 };
@@ -279,7 +280,7 @@ function card(m, i) {
 }
 function tested(game) {
   const t = data.games[game]?.accuracy?.picks ?? {};
-  const parts = Object.entries(t).filter(([, v]) => v.n >= 30 && v.pct >= 78).map(([k, v]) => `${KIND[k] ?? k} ${v.pct}% of ${v.n}`);
+  const parts = Object.entries(t).filter(([, v]) => v.n >= 30 && v.pct >= 78).map(([k, v]) => `${k === 'length' && game === 'cs2' ? 'Map 1 rounds' : KIND[k] ?? k} ${v.pct}% of ${v.n}`);
   return parts.length ? `<p class="note">${tag(game)} picks like these hit in testing: ${parts.join(', ')}.</p>` : '';
 }
 

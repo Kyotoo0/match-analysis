@@ -9,11 +9,12 @@ import * as dota2 from './lib/dota.js';
 import * as pba from './lib/pba.js';
 import * as lol from './lib/lol.js';
 import * as mlbb from './lib/mlbb.js';
+import * as cs2 from './lib/cs2.js';
 import * as valorant from './lib/valorant.js';
 import { makeIcons } from './lib/icons.js';
 
 const ROOT = path.dirname(fileURLToPath(import.meta.url)), OUT = path.join(ROOT, 'dist');
-const GAMES = { nba, pba, dota2, lol, valorant, mlbb };
+const GAMES = { nba, pba, dota2, lol, cs2, valorant, mlbb };
 const LIMIT = 12 * MIN;
 
 pruneCache();
