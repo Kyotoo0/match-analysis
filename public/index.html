@@ -166,7 +166,7 @@ footer { margin-top: 40px; color: var(--faint); font-size: 12.5px; display: grid
   <nav class="tabs" id="tabs" aria-label="Sections"></nav>
   <main id="main"><div class="sk"></div><div class="sk"></div></main>
   <footer>
-    <p><b>How to read it.</b> Each % is our estimate, checked against past matches the model had not seen, and never shown higher than what that kind of pick actually hit in testing. An 84% pick still misses about 1 time in 6. A combo only wins if every pick in it hits.</p>
+    <p><b>How to read it.</b> Each % is our estimate, checked against past matches the model had not seen, and never shown higher than what that kind of pick actually hit in testing. A 75% pick still misses about 1 time in 4. A combo only wins if every pick in it hits.</p>
     <p>For information and entertainment only, 18+. Bet only what you can afford to lose.</p>
     <p>Data: ESPN, <a href="https://www.opendota.com">OpenDota</a>, <a href="https://www.vlr.gg">VLR.gg</a>, <a href="https://liquipedia.net">Liquipedia</a>, <a href="https://lol.fandom.com">Leaguepedia</a> and <a href="https://github.com/ValveSoftware/counter-strike_regional_standings">Valve regional standings</a> (<a href="https://creativecommons.org/licenses/by-sa/3.0/">CC BY-SA 3.0</a>), <a href="https://en.wikipedia.org">Wikipedia</a> (<a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>).</p>
   </footer>
@@ -215,10 +215,14 @@ const tag = (g, extra = '') => `<span class="tag" style="--c:${GAMES[g].c}"><spa
 // ---------- choosing picks ----------
 const soon = (hours, games = Object.keys(GAMES)) => data.matches.filter(m => !m.live && m.start > Date.now() && m.start < Date.now() + hours * 36e5 && games.includes(m.game));
 const picksOf = m => (m.picks ?? []).map(p => ({ ...p, m }));
+// Ties (most picks are capped at the same tested %) go to the pick worth more:
+// points over small stats, then the bigger line.
+const worth = p => (p.kind !== 'player' ? 2 : p.main ? 3 : 0) + Math.min(1, (+p.text.match(/(\d+)\+/)?.[1] || 0) / 40);
+const byP = (x, y) => Math.round(y.p * 100) - Math.round(x.p * 100) || worth(y) - worth(x);
 // One pick from each match, so a combo never has two picks from one match.
 // The safe combo takes each match's surest pick; the bigger one takes the pick
-// nearest 85%, which pays more while staying strong.
-const legs = (hours, aim) => soon(hours).map(m => picksOf(m).sort((x, y) => aim ? Math.abs(x.p - aim) - Math.abs(y.p - aim) || y.p - x.p : y.p - x.p)[0]).filter(Boolean).sort((x, y) => y.p - x.p);
+// nearest 75%, which pays more while staying strong.
+const legs = (hours, aim) => soon(hours).map(m => picksOf(m).sort((x, y) => aim ? Math.abs(x.p - aim) - Math.abs(y.p - aim) || byP(x, y) : byP(x, y))[0]).filter(Boolean).sort(byP);
 function combo(list, { min, max, stop, keepAbove }) {
   const out = [], seen = new Set(); let p = 1;
   for (const l of list) {
@@ -235,10 +239,10 @@ function combo(list, { min, max, stop, keepAbove }) {
 function combos() {
   // Only matches starting in the next 24 hours. On quiet days a combo just has fewer picks.
   const safe = combo(legs(24), { min: 2, max: 7, keepAbove: 0.45 });
-  const big = combo(legs(24, 0.85), { min: 3, max: 10, stop: 0.22 });
+  const big = combo(legs(24, 0.75), { min: 3, max: 10, stop: 0.22 });
   return { safe, big: big && (!safe || big.legs.length > safe.legs.length) ? big : null };
 }
-const bestFor = (game, hours = 24) => soon(hours, [game]).flatMap(m => picksOf(m).sort((x, y) => y.p - x.p).slice(0, 1)).sort((x, y) => y.p - x.p);
+const bestFor = (game, hours = 24) => soon(hours, [game]).flatMap(m => picksOf(m).sort(byP).slice(0, 1)).sort(byP);
 const oneIn = p => p >= 0.55 ? `about ${Math.round(p * 10)} in 10` : p >= 0.42 ? 'about 1 in 2' : `about 1 in ${Math.round(1 / p)}`;
 
 // ---------- pieces ----------
@@ -280,7 +284,7 @@ function card(m, i) {
 }
 function tested(game) {
   const t = data.games[game]?.accuracy?.picks ?? {};
-  const parts = Object.entries(t).filter(([, v]) => v.n >= 30 && v.pct >= 78).map(([k, v]) => `${k === 'length' && game === 'cs2' ? 'Map 1 rounds' : KIND[k] ?? k} ${v.pct}% of ${v.n}`);
+  const parts = Object.entries(t).filter(([, v]) => v.n >= 30 && v.pct >= 70).map(([k, v]) => `${k === 'length' && game === 'cs2' ? 'Map 1 rounds' : KIND[k] ?? k} ${v.pct}% of ${v.n}`);
   return parts.length ? `<p class="note">${tag(game)} picks like these hit in testing: ${parts.join(', ')}.</p>` : '';
 }
 
