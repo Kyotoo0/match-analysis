@@ -233,24 +233,24 @@ function combo(list, { min, max, stop, keepAbove }) {
   return out.length >= min ? { legs: out, p } : null;
 }
 function combos() {
-  let hours = legs(24).length >= 6 ? 24 : 48;
-  const safe = combo(legs(hours), { min: 4, max: 7, keepAbove: 0.45 });
-  const big = combo(legs(hours, 0.85), { min: 6, max: 10, stop: 0.22 });
-  return { safe, big: big && big.p <= 0.3 ? big : null, hours };
+  // Only matches starting in the next 24 hours. On quiet days a combo just has fewer picks.
+  const safe = combo(legs(24), { min: 2, max: 7, keepAbove: 0.45 });
+  const big = combo(legs(24, 0.85), { min: 3, max: 10, stop: 0.22 });
+  return { safe, big: big && (!safe || big.legs.length > safe.legs.length) ? big : null };
 }
-const bestFor = (game, hours = 48) => soon(hours, [game]).flatMap(m => picksOf(m).sort((x, y) => y.p - x.p).slice(0, 1)).sort((x, y) => y.p - x.p);
-const oneIn = p => p >= 0.45 ? 'about 1 in 2' : `about 1 in ${Math.round(1 / p)}`;
+const bestFor = (game, hours = 24) => soon(hours, [game]).flatMap(m => picksOf(m).sort((x, y) => y.p - x.p).slice(0, 1)).sort((x, y) => y.p - x.p);
+const oneIn = p => p >= 0.55 ? `about ${Math.round(p * 10)} in 10` : p >= 0.42 ? 'about 1 in 2' : `about 1 in ${Math.round(1 / p)}`;
 
 // ---------- pieces ----------
 const legRow = l => `<li><span class="pc">${pc(l.p)}%</span><span><b>${esc(l.text)}</b><small>${tag(l.m.game)} · ${versus(l.m)} · ${when(l.m.start)}</small>${l.note ? `<small>${esc(l.note)}</small>` : ''}</span></li>`;
-function comboCard(c, title, blurb, band, i, hours) {
-  if (!c) return `<div class="card combo" style="--i:${i};--band:${band}"><h3>${title}</h3><p class="sub">Not enough strong picks in the next ${hours === 24 ? '24 hours' : '2 days'} to build this one yet. It fills up as more matches are confirmed.</p></div>`;
+function comboCard(c, title, blurb, band, i) {
+  if (!c) return `<div class="card combo" style="--i:${i};--band:${band}"><h3>${title}</h3><p class="sub">Not enough strong picks in the next 24 hours to build this one yet. It fills up as more matches are confirmed.</p></div>`;
   return `<div class="card combo" style="--i:${i};--band:${band}"><div class="head">${ring(c.p, 'var(--gold)', true)}<div><h3>${title}</h3><p class="sub">${c.legs.length} picks. All of them hit ${oneIn(c.p)} times. ${blurb}</p></div></div><ol class="legs">${c.legs.map(legRow).join('')}</ol></div>`;
 }
 function tile(game, i) {
   const g = GAMES[game], s = data.games[game], list = bestFor(game), any = data.matches.some(m => m.game === game);
   const go = any ? `<button class="link" data-go="${g.cat}/${game}">See ${esc(g.name)} matches →</button>` : '';
-  if (!list.length) return `<div class="card tile empty" style="--c:${g.c};--i:${i}">${tag(game)}<div class="t">${s?.error && !any ? 'Could not update this time.' : !any ? 'No matches in the next few days.' : 'No pick strong enough in the next 2 days.'}</div>${go}</div>`;
+  if (!list.length) return `<div class="card tile empty" style="--c:${g.c};--i:${i}">${tag(game)}<div class="t">${s?.error && !any ? 'Could not update this time.' : !any ? 'No matches in the next few days.' : 'No pick strong enough in the next 24 hours.'}</div>${go}</div>`;
   const [top, ...rest] = list;
   return `<div class="card tile" style="--c:${g.c};--i:${i}">${tag(game)}
     <div class="row">${ring(top.p, g.c)}<div><div class="t">${esc(top.text)}</div><span class="meta">${versus(top.m)} · ${when(top.m.start)}</span>${top.note ? `<span class="meta">${esc(top.note)}</span>` : ''}</div></div>
@@ -288,9 +288,9 @@ function tested(game) {
 function today() {
   const c = combos();
   let h = `<section class="hero"><h2>Today's best picks</h2><p>${new Date().toLocaleDateString([], { weekday: 'long', month: 'long', day: 'numeric' })}. Two ready-made combos, and the strongest pick in every game.</p></section>`;
-  h += `<h2>Daily combos <small>${c.hours === 24 ? 'next 24 hours' : 'next 2 days'}</small></h2><div class="grid two">`;
-  h += comboCard(c.safe, 'Safest combo', 'The surest picks, one per match.', 'linear-gradient(90deg,#33d69f,#2fd4ff)', 0, c.hours);
-  h += comboCard(c.big, 'Bigger combo', 'More picks for a bigger win, still only strong ones.', 'linear-gradient(90deg,#ffc43d,#ff5a8a)', 1, c.hours);
+  h += `<h2>Daily combos <small>next 24 hours</small></h2><div class="grid two">`;
+  h += comboCard(c.safe, 'Safest combo', 'The surest picks, one per match.', 'linear-gradient(90deg,#33d69f,#2fd4ff)', 0);
+  h += comboCard(c.big, 'Bigger combo', 'More picks for a bigger win, still only strong ones.', 'linear-gradient(90deg,#ffc43d,#ff5a8a)', 1);
   h += `</div><p class="note">Combined chances assume the picks don't affect each other, so each one comes from a different match.</p>`;
   for (const [cat, label] of [['sports', 'Sports'], ['esports', 'Esports']]) h += `<h2>${label}</h2><div class="grid two">${Object.keys(GAMES).filter(g => GAMES[g].cat === cat).map(tile).join('')}</div>`;
   const next = data.matches.filter(m => !m.live && m.start > Date.now()).slice(0, 8);
