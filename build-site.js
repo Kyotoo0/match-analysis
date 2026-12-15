@@ -6,11 +6,14 @@ import { fileURLToPath } from 'node:url';
 import { readStore, writeStore, pruneCache, MIN } from './lib/core.js';
 import * as nba from './lib/nba.js';
 import * as dota2 from './lib/dota.js';
-import * as cs2 from './lib/cs2.js';
+import * as pba from './lib/pba.js';
+import * as lol from './lib/lol.js';
+import * as mlbb from './lib/mlbb.js';
 import * as valorant from './lib/valorant.js';
+import { makeIcons } from './lib/icons.js';
 
 const ROOT = path.dirname(fileURLToPath(import.meta.url)), OUT = path.join(ROOT, 'dist');
-const GAMES = { nba, cs2, dota2, valorant };
+const GAMES = { nba, pba, dota2, lol, valorant, mlbb };
 const LIMIT = 12 * MIN;
 
 pruneCache();
@@ -34,7 +37,7 @@ const build = list => Promise.all(list.map(async ([game, mod]) => {
   }
 }));
 await build(Object.entries(GAMES));
-// The next update is 12 hours away, so give a game that failed one more try.
+// The next update is 3 hours away, so give a game that failed one more try.
 const again = Object.entries(GAMES).filter(([g]) => state[g].error);
 if (again.length) {
   console.log('Trying again in 2 minutes: ' + again.map(x => x[0]).join(', '));
@@ -49,7 +52,8 @@ const games = {};
 for (const [g, s] of Object.entries(state)) games[g] = { loading: false, note: null, error: s.error, updated: s.updated, accuracy: s.accuracy };
 const matches = Object.values(state).flatMap(s => s.matches).filter(m => m.start > Date.now() - 7 * 60 * MIN).sort((a, b) => a.start - b.start);
 fs.mkdirSync(OUT, { recursive: true });
-fs.copyFileSync(path.join(ROOT, 'public', 'index.html'), path.join(OUT, 'index.html'));
+for (const f of fs.readdirSync(path.join(ROOT, 'public'))) fs.copyFileSync(path.join(ROOT, 'public', f), path.join(OUT, f));
+for (const [name, png] of Object.entries(makeIcons())) fs.writeFileSync(path.join(OUT, name), png);
 fs.writeFileSync(path.join(OUT, 'data.json'), JSON.stringify({ now: Date.now(), games, matches }));
 console.log(`Built ${matches.length} matches, ${failed} of ${Object.keys(GAMES).length} games failed`);
 process.exit(0);

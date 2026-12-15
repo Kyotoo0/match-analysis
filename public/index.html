@@ -2,117 +2,203 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Match Analysis</title>
+<meta name="description" content="Win chances and high-probability picks for NBA, PBA, Dota 2, League of Legends, Valorant and Mobile Legends.">
 <meta name="robots" content="noindex">
+<meta name="theme-color" content="#0b1020">
 <meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Matches">
-<meta name="theme-color" content="#e9edf1" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#0d161e" media="(prefers-color-scheme: dark)">
-<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><rect width='16' height='16' rx='3' fill='%2312324a'/><rect x='3' y='8' width='2.5' height='5' fill='%23fff'/><rect x='6.8' y='5' width='2.5' height='8' fill='%23fff'/><rect x='10.6' y='3' width='2.5' height='10' fill='%23ffb02e'/></svg>">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
 <style>
+@property --p { syntax: '<number>'; inherits: false; initial-value: 0; }
 :root {
-  color-scheme: light dark;
-  --bg: #e9edf1; --card: #ffffff; --ink: #10212e; --soft: #52636f; --line: #d3dbe2; --well: #f2f5f7;
-  --pick: #0a5fa8; --other: #b9c5cf; --hit: #1c8a55; --miss: #cfd8df; --live: #c9302c; --warn-bg: #fff3d9; --warn-ink: #6b4700;
-  --num: Bahnschrift, "DIN Alternate", "Roboto Condensed", "Arial Narrow", sans-serif;
-}
-@media (prefers-color-scheme: dark) {
-  :root {
-    --bg: #0d161e; --card: #16232e; --ink: #eaf1f6; --soft: #9db0be; --line: #2a3b49; --well: #1c2c39;
-    --pick: #5cb2ff; --other: #3b4f5f; --hit: #3fbf80; --miss: #384a58; --live: #ff6b66; --warn-bg: #3a2e12; --warn-ink: #ffd98a;
-  }
+  color-scheme: dark;
+  --bg: #0b1020; --card: #151d3b; --card2: #1b2548; --line: #26325e; --ink: #eef2ff; --soft: #9aa6cf; --faint: #6c7aa8;
+  --good: #33d69f; --live: #ff5a5f; --gold: #ffc43d; --accent: #7c6cff; --accent2: #2fd4ff;
+  --num: "Bahnschrift", "DIN Alternate", "Roboto Condensed", "Arial Narrow", system-ui, sans-serif;
+  --r: 16px;
 }
 * { box-sizing: border-box; margin: 0; }
-body { background: var(--bg); color: var(--ink); font: 16px/1.5 "Segoe UI", system-ui, sans-serif; -webkit-text-size-adjust: 100%; }
-.wrap { max-width: 860px; margin: 0 auto; padding: 24px 16px 64px; }
-header { display: flex; justify-content: space-between; align-items: baseline; gap: 8px 16px; flex-wrap: wrap; }
-h1 { font: 700 28px/1.2 var(--num); }
-#fresh { color: var(--soft); font-size: 14px; }
-nav { display: flex; gap: 8px; margin: 16px 0 12px; overflow-x: auto; padding: 2px; scrollbar-width: none; }
-nav button { font: 600 15px "Segoe UI", system-ui, sans-serif; color: var(--ink); background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding: 10px 14px; white-space: nowrap; cursor: pointer; }
-nav button:hover { border-color: var(--pick); }
-nav button[aria-pressed=true] { background: var(--ink); color: var(--bg); border-color: var(--ink); }
-nav .n { font-family: var(--num); opacity: .7; margin-left: 4px; }
-:focus-visible { outline: 3px solid var(--pick); outline-offset: 2px; }
-.about { color: var(--soft); font-size: 14px; margin-bottom: 4px; max-width: 70ch; }
-.about b { color: var(--ink); }
-h2 { font: 600 17px/1.3 var(--num); margin: 28px 0 10px; }
-.match { background: var(--card); border: 1px solid var(--line); border-radius: 12px; margin-bottom: 14px; padding: 18px 20px; }
-.top { display: flex; justify-content: space-between; gap: 12px; color: var(--soft); font-size: 14px; }
-.live { color: var(--live); font-weight: 700; }
-.vs { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-top: 10px; font-weight: 600; font-size: 17px; }
-.vs .x { color: var(--soft); font-weight: 400; font-size: 14px; }
-.team { display: inline-flex; align-items: center; gap: 8px; min-width: 0; }
-.team img { width: 28px; height: 28px; object-fit: contain; }
-.score { font: 700 19px var(--num); font-variant-numeric: tabular-nums; }
-.pick { font: 700 32px/1.15 var(--num); margin: 10px 0 10px; text-wrap: balance; }
-.pick em { font-style: normal; color: var(--pick); }
-.pick.none { font-size: 20px; color: var(--soft); }
-.bar { display: flex; height: 10px; gap: 2px; }
-.bar i { display: block; background: var(--other); border-radius: 3px; }
-.bar i.p { background: var(--pick); }
-.ends { display: flex; justify-content: space-between; gap: 12px; font-size: 14px; color: var(--soft); margin-top: 5px; font-variant-numeric: tabular-nums; }
-.facts { list-style: none; padding: 0; margin-top: 14px; display: grid; gap: 10px; }
-.fact { display: grid; grid-template-columns: 64px minmax(0, 1fr) auto; gap: 2px 12px; align-items: center; }
-.fact .r { font: 700 20px/1.2 var(--num); font-variant-numeric: tabular-nums; }
-.fact .t { line-height: 1.35; overflow-wrap: anywhere; }
-.fact small { color: var(--soft); font-size: 13px; }
-.strip { display: flex; gap: 2px; justify-content: flex-end; }
-.strip i { width: 8px; height: 18px; border-radius: 2px; background: var(--miss); }
-.strip i.h { background: var(--hit); }
-details { margin-top: 14px; border-top: 1px solid var(--line); padding-top: 4px; }
-summary { cursor: pointer; font-weight: 600; color: var(--pick); padding: 10px 0 6px; }
-h3 { font: 600 16px/1.3 var(--num); margin: 16px 0 8px; }
-.why { padding: 0; list-style: none; display: grid; gap: 6px; }
-.why li { display: grid; grid-template-columns: 1fr auto; gap: 12px; background: var(--well); border-radius: 6px; padding: 8px 12px; }
-.why span { color: var(--soft); font-size: 13px; align-self: center; white-space: nowrap; }
-.warn { background: var(--warn-bg); color: var(--warn-ink); border-radius: 6px; padding: 10px 12px; font-size: 14px; margin-top: 14px; display: grid; gap: 4px; }
-.best { background: var(--card); border: 2px solid var(--hit); border-radius: 12px; padding: 18px 20px; margin-top: 18px; }
-.best h2 { margin: 0 0 4px; font-size: 22px; }
-.best ol { list-style: none; padding: 0; }
-.best li { display: grid; grid-template-columns: 74px minmax(0, 1fr) auto; gap: 2px 12px; align-items: center; padding: 11px 0; border-top: 1px solid var(--line); }
-.best li:first-child { border-top: 0; }
-.best .p { font: 700 28px/1.1 var(--num); color: var(--hit); font-variant-numeric: tabular-nums; }
-.best .t { font-size: 17px; font-weight: 600; line-height: 1.3; overflow-wrap: anywhere; }
-.best small { display: block; color: var(--soft); font-size: 13px; font-weight: 400; margin-top: 2px; }
-.best .about { margin: 0; font-size: 13px; }
-.best ol + .about { border-top: 1px solid var(--line); padding-top: 10px; }
-.empty { background: var(--card); border: 1px dashed var(--line); border-radius: 12px; padding: 24px 20px; color: var(--soft); margin-top: 16px; }
-.empty b { color: var(--ink); display: block; }
-footer { color: var(--soft); font-size: 13px; margin-top: 36px; display: grid; gap: 8px; max-width: 75ch; }
-footer a { color: inherit; }
-@media (max-width: 560px) {
-  .match { padding: 16px; }
-  .pick { font-size: 27px; }
-  .best { padding: 16px; }
-  .best li { grid-template-columns: 62px minmax(0, 1fr); align-items: start; }
-  .best .p { font-size: 25px; }
-  .best .strip { display: none; }
-  .fact { grid-template-columns: 56px minmax(0, 1fr); align-items: start; }
-  .strip { grid-column: 2; justify-content: flex-start; }
-  .why li { grid-template-columns: 1fr; gap: 0; }
+html { -webkit-text-size-adjust: 100%; }
+body { background: radial-gradient(1200px 600px at 10% -10%, #2a1f6b55, transparent 60%), radial-gradient(900px 500px at 110% 10%, #0e6b8a44, transparent 60%), var(--bg); background-attachment: fixed; color: var(--ink); font: 15px/1.5 "Segoe UI", system-ui, -apple-system, Roboto, sans-serif; min-height: 100vh; }
+button { font: inherit; color: inherit; }
+a { color: inherit; }
+.wrap { max-width: 980px; margin: 0 auto; padding: calc(14px + env(safe-area-inset-top)) 16px calc(96px + env(safe-area-inset-bottom)); }
+
+/* header */
+header { display: flex; align-items: center; gap: 12px; }
+.logo { width: 38px; height: 38px; border-radius: 11px; background: linear-gradient(135deg, #1d2f7a, #6a2fb0); display: grid; place-items: center; box-shadow: 0 6px 20px #6a2fb055; flex: none; }
+h1 { font: 700 21px/1.1 var(--num); letter-spacing: .2px; }
+#fresh { color: var(--soft); font-size: 12.5px; }
+.grow { flex: 1; min-width: 0; }
+#install { display: none; border: 0; border-radius: 999px; padding: 8px 14px; font-weight: 600; font-size: 13px; background: linear-gradient(135deg, var(--accent), #b44cff); cursor: pointer; box-shadow: 0 4px 16px #7c6cff66; }
+
+/* navigation */
+.tabs { position: fixed; z-index: 5; left: 0; right: 0; bottom: 0; display: flex; justify-content: center; gap: 4px; padding: 8px 12px calc(8px + env(safe-area-inset-bottom)); background: #0b1020e6; backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); border-top: 1px solid var(--line); }
+.tabs button { flex: 1; max-width: 160px; display: grid; justify-items: center; gap: 2px; border: 0; background: none; color: var(--faint); font-size: 12px; font-weight: 600; padding: 6px 4px; border-radius: 12px; cursor: pointer; transition: color .2s, background .2s; }
+.tabs button svg { width: 24px; height: 24px; }
+.tabs button[aria-current=page] { color: var(--ink); background: #ffffff10; }
+.tabs button[aria-current=page] svg { color: var(--accent2); }
+@media (min-width: 900px) {
+  .tabs { position: static; background: none; backdrop-filter: none; -webkit-backdrop-filter: none; border: 0; padding: 0; margin: 18px 0 0; justify-content: flex-start; }
+  .tabs button { display: flex; gap: 8px; font-size: 15px; padding: 10px 18px; max-width: none; flex: none; }
+  .tabs button svg { width: 20px; height: 20px; }
+  .wrap { padding-bottom: 48px; }
 }
+.chips { display: flex; gap: 8px; overflow-x: auto; margin: 16px -16px 4px; padding: 2px 16px; scrollbar-width: none; }
+.chips::-webkit-scrollbar { display: none; }
+.chips button { flex: none; border: 1px solid var(--line); background: var(--card); border-radius: 999px; padding: 8px 14px; font-weight: 600; font-size: 14px; cursor: pointer; display: flex; align-items: center; gap: 7px; transition: transform .15s, background .2s; }
+.chips button:active { transform: scale(.96); }
+.chips button[aria-pressed=true] { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+.chips .n { font-family: var(--num); opacity: .65; }
+.dot { width: 9px; height: 9px; border-radius: 50%; background: var(--c); box-shadow: 0 0 10px var(--c); flex: none; }
+:focus-visible { outline: 3px solid var(--accent2); outline-offset: 2px; }
+
+/* sections */
+h2 { font: 700 19px/1.25 var(--num); margin: 28px 0 12px; display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; }
+h2 small { font: 400 13px "Segoe UI", system-ui, sans-serif; color: var(--soft); }
+.hero { margin-top: 18px; border-radius: 22px; padding: 20px; background: linear-gradient(135deg, #2b2470, #11306b 55%, #0d4a63); position: relative; overflow: hidden; box-shadow: 0 18px 40px #0007; }
+.hero::after { content: ""; position: absolute; right: -60px; top: -60px; width: 220px; height: 220px; border-radius: 50%; background: radial-gradient(circle, #ffffff22, transparent 70%); pointer-events: none; }
+.hero h2 { margin: 0 0 4px; font-size: 24px; }
+.hero p { color: #c9d3ff; font-size: 14px; max-width: 60ch; }
+.grid { display: grid; gap: 14px; }
+@media (min-width: 700px) { .grid.two { grid-template-columns: 1fr 1fr; } }
+.card { background: linear-gradient(180deg, var(--card2), var(--card)); border: 1px solid var(--line); border-radius: var(--r); padding: 16px; position: relative; animation: rise .45s both; animation-delay: calc(var(--i, 0) * 45ms); min-width: 0; }
+@keyframes rise { from { opacity: 0; transform: translateY(10px); } }
+
+/* probability ring */
+.ring { --size: 52px; width: var(--size); height: var(--size); flex: none; border-radius: 50%; display: grid; place-items: center; background: conic-gradient(var(--c, var(--good)) calc(var(--p) * 1%), #ffffff14 0); animation: fill 1s ease-out both; position: relative; }
+.ring::before { content: ""; position: absolute; inset: 5px; border-radius: 50%; background: var(--card); }
+.ring b { position: relative; font: 700 15px var(--num); font-variant-numeric: tabular-nums; }
+.ring.big { --size: 84px; }
+.ring.big::before { inset: 7px; }
+.ring.big b { font-size: 24px; }
+@keyframes fill { from { --p: 0; } }
+
+/* combos */
+.combo { padding: 18px; overflow: hidden; }
+.combo::before { content: ""; position: absolute; inset: 0 0 auto; height: 4px; background: var(--band); }
+.combo .head { display: flex; gap: 14px; align-items: center; }
+.combo h3 { font: 700 18px/1.2 var(--num); }
+.combo .sub { color: var(--soft); font-size: 13px; }
+.legs { list-style: none; padding: 0; margin-top: 14px; display: grid; gap: 2px; }
+.legs li { display: grid; grid-template-columns: 44px 1fr; gap: 10px; align-items: center; padding: 8px 0; border-top: 1px solid #ffffff10; }
+.legs .pc { font: 700 16px var(--num); color: var(--good); font-variant-numeric: tabular-nums; }
+.legs b { font-weight: 600; display: block; line-height: 1.3; }
+.legs small, .meta { color: var(--soft); font-size: 12.5px; display: block; line-height: 1.35; }
+.tag { display: inline-flex; align-items: center; gap: 5px; font-size: 11.5px; font-weight: 700; letter-spacing: .3px; text-transform: uppercase; color: var(--c); }
+
+/* best pick tiles */
+.tile { display: flex; flex-direction: column; gap: 10px; border-top: 3px solid var(--c); }
+.tile .row { display: flex; gap: 12px; align-items: center; }
+.tile .t { font-weight: 600; line-height: 1.3; }
+.tile.empty .t { color: var(--faint); font-weight: 400; font-size: 14px; }
+.tile .more { font-size: 13px; color: var(--soft); border-top: 1px solid #ffffff10; padding-top: 8px; display: grid; gap: 4px; }
+.tile .more span { display: flex; justify-content: space-between; gap: 10px; }
+.tile .more em { font-style: normal; font-family: var(--num); color: var(--good); font-weight: 700; }
+.link { background: none; border: 0; color: var(--accent2); font-weight: 600; font-size: 13px; padding: 0; cursor: pointer; text-align: left; }
+
+/* matches */
+.match { padding: 16px 16px 14px; }
+.match .top { display: flex; justify-content: space-between; gap: 10px; font-size: 12.5px; color: var(--soft); }
+.live { color: var(--live); font-weight: 700; display: inline-flex; align-items: center; gap: 6px; }
+.live::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--live); animation: pulse 1.4s infinite; }
+@keyframes pulse { 0% { box-shadow: 0 0 0 0 #ff5a5faa; } 70% { box-shadow: 0 0 0 9px #ff5a5f00; } 100% { box-shadow: 0 0 0 0 #ff5a5f00; } }
+.teams { display: grid; gap: 8px; margin: 12px 0 10px; }
+.team { display: flex; align-items: center; gap: 10px; font-weight: 600; font-size: 16px; }
+.team img, .team .ph { width: 28px; height: 28px; object-fit: contain; flex: none; border-radius: 7px; }
+.team .ph { display: grid; place-items: center; background: #ffffff12; font: 700 12px var(--num); color: var(--soft); }
+.team .nm { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.team .rec { color: var(--faint); font-weight: 400; font-size: 13px; }
+.team .pct { font: 700 18px var(--num); font-variant-numeric: tabular-nums; color: var(--soft); }
+.team.fav .pct { color: var(--ink); }
+.team .sc { font: 700 18px var(--num); min-width: 2ch; text-align: right; }
+.bar { display: flex; height: 8px; gap: 3px; border-radius: 99px; overflow: hidden; }
+.bar i { display: block; background: #ffffff1c; }
+.bar i.f { background: linear-gradient(90deg, var(--c), var(--accent2)); }
+.say { margin-top: 10px; font-size: 14px; color: var(--soft); }
+.say b { color: var(--ink); }
+.mp { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+.mp span { background: #33d69f14; border: 1px solid #33d69f40; border-radius: 10px; padding: 6px 10px; font-size: 13px; line-height: 1.3; }
+.mp em { font-style: normal; font: 700 14px var(--num); color: var(--good); margin-right: 6px; }
+.warn { margin-top: 10px; background: #ffc43d14; border: 1px solid #ffc43d40; color: #ffdf94; border-radius: 10px; padding: 8px 10px; font-size: 13px; display: grid; gap: 3px; }
+details { margin-top: 10px; }
+summary { cursor: pointer; color: var(--accent2); font-weight: 600; font-size: 14px; padding: 6px 0; list-style: none; }
+summary::-webkit-details-marker { display: none; }
+summary::after { content: " ▾"; }
+details[open] summary::after { content: " ▴"; }
+.why { list-style: none; padding: 0; display: grid; gap: 6px; margin: 6px 0 4px; }
+.why li { background: #ffffff0a; border-radius: 9px; padding: 8px 10px; font-size: 13.5px; display: flex; justify-content: space-between; gap: 10px; }
+.why span { color: var(--soft); font-size: 12px; white-space: nowrap; }
+.facts { list-style: none; padding: 0; display: grid; gap: 8px; margin-top: 8px; }
+.fact { display: grid; grid-template-columns: 52px 1fr auto; gap: 10px; align-items: center; font-size: 13.5px; }
+.fact .r { font: 700 16px var(--num); }
+.strip { display: flex; gap: 2px; }
+.strip i { width: 6px; height: 16px; border-radius: 2px; background: #ffffff18; }
+.strip i.h { background: var(--good); }
+.compact { display: grid; gap: 8px; }
+.row-m { display: grid; grid-template-columns: 70px 1fr auto; gap: 10px; align-items: center; background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; cursor: pointer; text-align: left; width: 100%; transition: transform .15s, border-color .2s; }
+.row-m:hover { border-color: var(--c); transform: translateY(-1px); }
+.row-m .tm { font: 600 13px var(--num); color: var(--soft); }
+.row-m .vs { font-weight: 600; font-size: 14px; line-height: 1.3; min-width: 0; }
+.row-m .fp { font: 700 14px var(--num); color: var(--good); text-align: right; }
+.empty { color: var(--soft); background: #ffffff08; border: 1px dashed var(--line); border-radius: var(--r); padding: 16px; font-size: 14px; margin-top: 14px; }
+.empty b { color: var(--ink); display: block; }
+.note { color: var(--soft); font-size: 13px; margin-top: 10px; }
+footer { margin-top: 40px; color: var(--faint); font-size: 12.5px; display: grid; gap: 8px; }
+.sk { height: 120px; border-radius: var(--r); background: linear-gradient(90deg, #ffffff08, #ffffff12, #ffffff08); background-size: 200% 100%; animation: sh 1.2s infinite; margin-top: 14px; }
+@keyframes sh { to { background-position: -200% 0; } }
+@media (max-width: 420px) { .fact { grid-template-columns: 44px 1fr; } .fact .strip { grid-column: 2; } }
+@media (prefers-reduced-motion: reduce) { *, *::before { animation: none !important; transition: none !important; } }
 </style>
 </head>
 <body>
 <div class="wrap">
-  <header><h1>Match Analysis</h1><span id="fresh" role="status">Loading…</span></header>
-  <nav id="tabs" aria-label="Choose a game"></nav>
-  <p class="about" id="about"></p>
-  <main id="list"></main>
+  <header>
+    <div class="logo" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24"><rect x="3" y="12" width="4" height="8" rx="1" fill="#fff"/><rect x="10" y="7" width="4" height="13" rx="1" fill="#dfe6ff"/><rect x="17" y="3" width="4" height="17" rx="1" fill="#ffc43d"/></svg></div>
+    <div class="grow"><h1>Match Analysis</h1><div id="fresh" role="status">Loading…</div></div>
+    <button id="install" type="button">Install app</button>
+  </header>
+  <nav class="tabs" id="tabs" aria-label="Sections"></nav>
+  <main id="main"><div class="sk"></div><div class="sk"></div></main>
   <footer>
-    <p><b>How to read it.</b> The % is our estimate from past results. A 70% pick still loses about 3 times in 10. Coloured blocks show the latest games first: green means it happened, grey means it did not. Streaks describe the past and do not promise the next game. Injuries are listed but not counted in the %.</p>
-    <p>Data: ESPN, <a href="https://www.opendota.com">OpenDota</a>, <a href="https://www.vlr.gg">VLR.gg</a>, <a href="https://github.com/ValveSoftware/counter-strike_regional_standings">Valve regional standings</a> and <a href="https://liquipedia.net">Liquipedia</a> (<a href="https://creativecommons.org/licenses/by-sa/3.0/">CC BY-SA 3.0</a>).</p>
+    <p><b>How to read it.</b> Each % is our estimate, checked against past matches the model had not seen, and never shown higher than what that kind of pick actually hit in testing. An 84% pick still misses about 1 time in 6. A combo only wins if every pick in it hits.</p>
+    <p>For information and entertainment only, 18+. Bet only what you can afford to lose.</p>
+    <p>Data: ESPN, <a href="https://www.opendota.com">OpenDota</a>, <a href="https://www.vlr.gg">VLR.gg</a>, <a href="https://liquipedia.net">Liquipedia</a> and <a href="https://lol.fandom.com">Leaguepedia</a> (<a href="https://creativecommons.org/licenses/by-sa/3.0/">CC BY-SA 3.0</a>), <a href="https://en.wikipedia.org">Wikipedia</a> (<a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>).</p>
   </footer>
 </div>
 <script>
-const GAMES = { all: 'All', nba: 'NBA', cs2: 'CS2', dota2: 'Dota 2', valorant: 'Valorant' };
-const SCOPE = { nba: 'games', cs2: 'matches between top 50 teams', dota2: 'top tournament matches', valorant: 'VCT matches' };
+const GAMES = {
+  nba: { name: 'NBA', cat: 'sports', c: '#ff8a3d' },
+  pba: { name: 'PBA', cat: 'sports', c: '#3d9bff' },
+  dota2: { name: 'Dota 2', cat: 'esports', c: '#ff5544' },
+  lol: { name: 'LoL', cat: 'esports', c: '#e3b448' },
+  valorant: { name: 'Valorant', cat: 'esports', c: '#ff4f7b' },
+  mlbb: { name: 'Mobile Legends', cat: 'esports', c: '#a77bff' },
+};
+const TABS = {
+  today: ['Today', '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l2.6 5.6 6.1.7-4.5 4.2 1.2 6L12 16.6 6.6 19.5l1.2-6L3.3 9.3l6.1-.7z"/></svg>'],
+  sports: ['Sports', '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3v18M5.6 5.6c3.4 3 3.4 9.8 0 12.8M18.4 5.6c-3.4 3-3.4 9.8 0 12.8"/></svg>'],
+  esports: ['Esports', '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 8h10a4 4 0 014 4v2.5a2.5 2.5 0 01-4.5 1.5L15 14H9l-1.5 2A2.5 2.5 0 013 14.5V12a4 4 0 014-4z"/><path d="M8 11v3M6.5 12.5h3M15.5 12h.01M17.5 13.5h.01"/></svg>'],
+};
+const KIND = { win: 'Winner', handicap: 'Handicap', maps: 'Total maps', length: 'Map length', total: 'Total points', player: 'Player' };
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
+const pc = p => Math.round(p * 100);
 const open = new Set();
-let data = null, tab = GAMES[location.hash.slice(1)] ? location.hash.slice(1) : 'all', last = '';
+let data = null, last = '';
+let view, sub;
+function readHash() {
+  [view, sub] = (location.hash.slice(1) || 'today').split('/');
+  if (!TABS[view]) view = 'today';
+  if (!GAMES[sub] || GAMES[sub].cat !== view) sub = 'all';
+}
+readHash();
+for (const ev of ['hashchange', 'popstate']) window.addEventListener(ev, () => { readHash(); last = ''; render(); });
 
 const time = t => new Date(t).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
 function day(t) {
@@ -120,107 +206,152 @@ function day(t) {
   const k = Math.round((mid(d) - mid(n)) / 864e5), full = d.toLocaleDateString([], { weekday: 'long', month: 'long', day: 'numeric' });
   return k === 0 ? `Today, ${full}` : k === 1 ? `Tomorrow, ${full}` : full;
 }
-// Player streaks come before team ones on the short card.
-const rank = f => (f.score ?? 0) + (f.who === 'Team' ? 0 : 0.5);
-const logo = t => /^https:\/\//.test(t.logo ?? '') ? `<img src="${esc(t.logo)}" alt="" loading="lazy" onerror="this.remove()">` : '';
+const when = t => { const d = day(t); return d.startsWith('Today') ? time(t) : d.startsWith('Tomorrow') ? `Tomorrow ${time(t)}` : `${new Date(t).toLocaleDateString([], { weekday: 'short' })} ${time(t)}`; };
+const ring = (p, c, big) => `<span class="ring${big ? ' big' : ''}" style="--p:${pc(p)};--c:${c}" role="img" aria-label="${pc(p)} percent"><b>${pc(p)}%</b></span>`;
+const versus = m => `${esc(m.a.name)} vs ${esc(m.b.name)}`;
+const tag = (g, extra = '') => `<span class="tag" style="--c:${GAMES[g].c}"><span class="dot"></span>${esc(GAMES[g].name)}${extra}</span>`;
 
-function fact(f, team) {
-  const who = f.who === 'Team' ? team : f.who;
-  const strip = f.strip.map(s => `<i class="${s.hit ? 'h' : ''}"${s.v != null ? ` title="${esc(s.v)}"` : ''}></i>`).join('');
-  return `<li class="fact"><span class="r">${f.hits}/${f.n}</span><span class="t"><b>${esc(who)}</b> ${esc(f.line)}<br><small>Last ${f.n}${f.avg != null ? `, average ${f.avg}` : ''}${f.who !== 'Team' && !/ map,/.test(f.line) ? `, ${esc(team)}` : ''}</small></span><span class="strip" aria-hidden="true">${strip}</span></li>`;
-}
-
-function card(m) {
-  const A = m.a.name, B = m.b.name, has = m.pA != null;
-  const pa = has ? Math.min(97, Math.max(3, Math.round(m.pA * 100))) : null, favA = pa >= 50, pct = favA ? pa : 100 - pa, fav = favA ? A : B;
-  const head = !has ? `<p class="pick none">No prediction for this match</p>`
-    : pct < 54 ? `<p class="pick"><em>${pct}%</em> ${esc(fav)}, almost a coin flip</p>` : `<p class="pick"><em>${pct}%</em> ${esc(fav)} win</p>`;
-  const bar = has ? `<div class="bar" role="img" aria-label="${esc(A)} ${pa}%, ${esc(B)} ${100 - pa}%"><i class="${favA ? 'p' : ''}" style="width:${pa}%"></i><i class="${favA ? '' : 'p'}" style="width:${100 - pa}%"></i></div>
-    <div class="ends"><span>${esc(A)} ${pa}%</span><span>${esc(B)} ${100 - pa}%</span></div>` : '';
-  const both = [...m.trends.a.map(f => [f, A]), ...m.trends.b.map(f => [f, B])].sort((x, y) => rank(y[0]) - rank(x[0]));
-  const seen = new Set(), best = both.filter(([f, t]) => { const k = f.who + (f.who === 'Team' ? t : ''); if (seen.has(k) || f.score == null) return false; seen.add(k); return true; }).slice(0, 3);
-  const top = best.length ? best.map(x => fact(...x)).join('') : !m.trendsReady ? '<li class="about">Looking up recent games…</li>' : '';
-  const why = m.reasons.map(r => `<li>${esc(r.text)}<span>${r.side ? 'Favours ' + esc(r.side === 'a' ? A : B) : 'Even'}</span></li>`).join('');
-  const side = (list, name) => list.length ? `<h3>${esc(name)} trends</h3><ul class="facts">${list.map(f => fact(f, name)).join('')}</ul>` : '';
-  const more = why || both.length ? `<details data-id="${esc(m.id)}"${open.has(m.id) ? ' open' : ''}><summary>Full analysis</summary>${why ? `<h3>Why this pick</h3><ul class="why">${why}</ul>` : ''}${side(m.trends.a, A)}${side(m.trends.b, B)}</details>` : '';
-  const status = m.live ? `<span class="live">Live${m.detail ? ', ' + esc(m.detail) : ''}</span>` : `<time>${time(m.start)}</time>`;
-  const name = t => `<span class="team">${logo(t)}<span>${esc(t.name)}</span>${t.record ? `<span class="x">${esc(t.record)}</span>` : ''}</span>`;
-  return `<article class="match"><div class="top"><span>${esc(m.game === 'nba' ? 'NBA' : `${GAMES[m.game]}, ${m.event}`)}${m.bo ? `, best of ${m.bo}` : ''}</span>${status}</div>
-    <div class="vs">${name(m.a)}<span class="${m.score ? 'score' : 'x'}">${m.score ? m.score.map(esc).join(' – ') : 'vs'}</span>${name(m.b)}</div>
-    ${head}${bar}${m.live && has ? '<div class="about">Prediction made from results before this match, not the live score.</div>' : ''}
-    ${has && data.games[m.game].accuracy?.pct < 60 ? `<p class="about">${GAMES[m.game]} upsets are common. In testing our picks won only ${data.games[m.game].accuracy.pct}%, so treat this as a small edge.</p>` : ''}
-    ${top ? `<ul class="facts">${top}</ul>` : ''}
-    ${m.warnings.length ? `<div class="warn">${m.warnings.map(w => `<span>${esc(w)}</span>`).join('')}</div>` : ''}${more}</article>`;
-}
-
-// The safest picks for the next day that still has matches to start.
-function bestPicks(list) {
-  const soon = list.filter(m => !m.live && m.start > Date.now()), all = [];
-  for (const m of soon) {
-    const acc = data.games[m.game].accuracy ?? {}, won = acc.strong, hit = acc.props;
-    const fav = m.pA >= 0.5 ? 'a' : 'b', p = Math.max(m.pA ?? 0, 1 - (m.pA ?? 1));
-    // Winners show how often favourites this strong really won in testing, when that is lower than our estimate.
-    const real = won?.n >= 20 ? won.right / won.n : 0;
-    if (m.pA != null && p >= 0.75 && real >= 0.7) all.push({ m, p: Math.min(p, real), est: p, who: m[fav].name, text: 'to win', win: true, note: p > real + 0.01 ? `We estimate ${Math.round(100 * Math.min(p, 0.97))}%, but favourites this strong won ${Math.round(100 * real)}% in testing` : `Favourites this strong won ${Math.round(100 * real)}% in testing` });
-    if (hit?.n >= 50 && hit.pct >= 80) for (const k of m.picks ?? []) all.push({ ...k, m, p: Math.min(k.p, 0.97), note: `${k.hits} of last ${k.n}, average ${k.avg}` });
+// ---------- choosing picks ----------
+const soon = (hours, games = Object.keys(GAMES)) => data.matches.filter(m => !m.live && m.start > Date.now() && m.start < Date.now() + hours * 36e5 && games.includes(m.game));
+const picksOf = m => (m.picks ?? []).map(p => ({ ...p, m }));
+// One pick from each match, so a combo never has two picks from one match.
+// The safe combo takes each match's surest pick; the bigger one takes the pick
+// nearest 85%, which pays more while staying strong.
+const legs = (hours, aim) => soon(hours).map(m => picksOf(m).sort((x, y) => aim ? Math.abs(x.p - aim) - Math.abs(y.p - aim) || y.p - x.p : y.p - x.p)[0]).filter(Boolean).sort((x, y) => y.p - x.p);
+function combo(list, { min, max, stop, keepAbove }) {
+  const out = [], seen = new Set(); let p = 1;
+  for (const l of list) {
+    if (out.length >= max) break;
+    const who = l.who ?? l.text; // the same player or pick never twice, even across two games
+    if (seen.has(who)) continue;
+    seen.add(who);
+    if (keepAbove && out.length >= min && p * l.p < keepAbove) break;
+    out.push(l); p *= l.p;
+    if (stop && out.length >= min && p <= stop) break;
   }
-  if (!all.length) return soon.length ? `<div class="empty"><b>No best pick${tab === 'all' ? '' : ' for ' + GAMES[tab]} right now</b>None of these matches has a pick safe enough to recommend.</div>` : '';
-  const first = Math.min(...all.map(x => x.m.start)), label = day(first), today = all.filter(x => day(x.m.start) === label);
-  // Points and kills get a small nudge over side stats; at most two picks a match, one a player.
-  today.sort((x, y) => y.p + (y.main ? 0.03 : 0) - x.p - (x.main ? 0.03 : 0));
-  const out = [], per = new Map(), seen = new Set(), games = new Set();
-  const take = x => { if (out.length >= 8 || (per.get(x.m.id) ?? 0) >= 2 || seen.has(x.who)) return; out.push(x); seen.add(x.who); games.add(x.m.game); per.set(x.m.id, (per.get(x.m.id) ?? 0) + 1); };
-  today.filter(x => x.win).sort((x, y) => y.est - x.est).slice(0, 2).forEach(take); // room for the two strongest winners
-  for (const x of today) if (!games.has(x.m.game)) take(x); // then the best one from every game
-  today.forEach(take);
-  out.sort((x, y) => y.p - x.p);
-  const tested = Object.keys(data.games).filter(g => games.has(g) && data.games[g].accuracy?.props?.n >= 50 && out.some(x => x.m.game === g && x.strip)).map(g => `${GAMES[g]} ${data.games[g].accuracy.props.pct}% of ${data.games[g].accuracy.props.n}`);
-  const title = label.startsWith('Today') ? 'Best picks today' : label.startsWith('Tomorrow') ? 'Best picks for tomorrow' : 'Best picks for ' + label;
-  const four = out.length >= 4 ? Math.round(100 * out.slice(0, 4).reduce((s, x) => s * x.p, 1)) : null;
-  return `<section class="best"><h2>${esc(title)}</h2><ol>${out.map(x => `<li><span class="p">${Math.round(x.p * 100)}%</span><span class="t">${esc(x.who)} ${esc(x.text)}<small>${GAMES[x.m.game]}: ${esc(x.m.a.name)} vs ${esc(x.m.b.name)}, ${time(x.m.start)}<br>${esc(x.note)}</small></span>${x.strip ? `<span class="strip" aria-hidden="true">${x.strip.map(s => `<i class="${s.hit ? 'h' : ''}"></i>`).join('')}</span>` : ''}</li>`).join('')}</ol>
-    <p class="about">${tested.length ? `Player picks like these hit in testing: ${tested.join(', ')}. ` : ''}${four ? `No pick is certain, and combining them is riskier: the top 4 all hitting together is about ${four}%. ` : ''}Check the lineups before the match starts.</p></section>`;
+  return out.length >= min ? { legs: out, p } : null;
+}
+function combos() {
+  let hours = legs(24).length >= 6 ? 24 : 48;
+  const safe = combo(legs(hours), { min: 4, max: 7, keepAbove: 0.45 });
+  const big = combo(legs(hours, 0.85), { min: 6, max: 10, stop: 0.22 });
+  return { safe, big: big && big.p <= 0.3 ? big : null, hours };
+}
+const bestFor = (game, hours = 48) => soon(hours, [game]).flatMap(m => picksOf(m).sort((x, y) => y.p - x.p).slice(0, 1)).sort((x, y) => y.p - x.p);
+const oneIn = p => p >= 0.45 ? 'about 1 in 2' : `about 1 in ${Math.round(1 / p)}`;
+
+// ---------- pieces ----------
+const legRow = l => `<li><span class="pc">${pc(l.p)}%</span><span><b>${esc(l.text)}</b><small>${tag(l.m.game)} · ${versus(l.m)} · ${when(l.m.start)}</small>${l.note ? `<small>${esc(l.note)}</small>` : ''}</span></li>`;
+function comboCard(c, title, blurb, band, i, hours) {
+  if (!c) return `<div class="card combo" style="--i:${i};--band:${band}"><h3>${title}</h3><p class="sub">Not enough strong picks in the next ${hours === 24 ? '24 hours' : '2 days'} to build this one yet. It fills up as more matches are confirmed.</p></div>`;
+  return `<div class="card combo" style="--i:${i};--band:${band}"><div class="head">${ring(c.p, 'var(--gold)', true)}<div><h3>${title}</h3><p class="sub">${c.legs.length} picks. All of them hit ${oneIn(c.p)} times. ${blurb}</p></div></div><ol class="legs">${c.legs.map(legRow).join('')}</ol></div>`;
+}
+function tile(game, i) {
+  const g = GAMES[game], s = data.games[game], list = bestFor(game), any = data.matches.some(m => m.game === game);
+  const go = any ? `<button class="link" data-go="${g.cat}/${game}">See ${esc(g.name)} matches →</button>` : '';
+  if (!list.length) return `<div class="card tile empty" style="--c:${g.c};--i:${i}">${tag(game)}<div class="t">${s?.error && !any ? 'Could not update this time.' : !any ? 'No matches in the next few days.' : 'No pick strong enough in the next 2 days.'}</div>${go}</div>`;
+  const [top, ...rest] = list;
+  return `<div class="card tile" style="--c:${g.c};--i:${i}">${tag(game)}
+    <div class="row">${ring(top.p, g.c)}<div><div class="t">${esc(top.text)}</div><span class="meta">${versus(top.m)} · ${when(top.m.start)}</span>${top.note ? `<span class="meta">${esc(top.note)}</span>` : ''}</div></div>
+    ${rest.length ? `<div class="more">${rest.slice(0, 2).map(x => `<span>${esc(x.text)}<em>${pc(x.p)}%</em></span>`).join('')}</div>` : ''}${go}</div>`;
+}
+const fact = (f, team) => `<li class="fact"><span class="r">${f.hits}/${f.n}</span><span><b>${esc(f.who === 'Team' ? team : f.who)}</b> ${esc(f.line)}</span><span class="strip" aria-hidden="true">${f.strip.map(s => `<i class="${s.hit ? 'h' : ''}"></i>`).join('')}</span></li>`;
+function logo(t) {
+  return /^https:\/\//.test(t.logo ?? '') ? `<img src="${esc(t.logo)}" alt="" loading="lazy" onerror="this.outerHTML='<span class=ph>${esc(t.name.slice(0, 2)).replace(/'/g, '')}</span>'">` : `<span class="ph">${esc(t.name.slice(0, 2))}</span>`;
+}
+function card(m, i) {
+  const g = GAMES[m.game], has = m.pA != null, pa = has ? Math.min(97, Math.max(3, pc(m.pA))) : null, favA = pa >= 50;
+  const team = (t, side, p) => `<div class="team${has && (side === 'a') === favA ? ' fav' : ''}">${logo(t)}<span class="nm">${esc(t.name)}${t.record ? ` <span class="rec">${esc(t.record)}</span>` : ''}</span>${m.score ? `<span class="sc">${esc(m.score[side === 'a' ? 0 : 1])}</span>` : ''}${has ? `<span class="pct">${p}%</span>` : ''}</div>`;
+  const status = m.live ? `<span class="live">Live${m.detail ? ', ' + esc(m.detail) : ''}</span>` : `<time>${when(m.start)}</time>`;
+  const fav = favA ? m.a.name : m.b.name, fp = favA ? pa : 100 - pa, acc = data.games[m.game].accuracy;
+  const say = !has ? `<p class="say">No prediction: ${esc((m.warnings[0] ?? 'not enough past matches').replace(/\.$/, ''))}.</p>`
+    : `<p class="say"><b>${fp}% ${esc(fav)}</b>${fp < 55 ? ', close to a coin flip' : ' to win'}.${acc?.pct && acc.pct < 62 ? ` Upsets are common in ${esc(g.name)}.` : ''}</p>`;
+  const picks = (m.picks ?? []).slice().sort((x, y) => y.p - x.p).slice(0, 4);
+  const why = m.reasons.map(r => `<li>${esc(r.text)}<span>${r.side ? 'Favours ' + esc(r.side === 'a' ? m.a.name : m.b.name) : 'Even'}</span></li>`).join('');
+  const trend = (list, name) => list.length ? `<ul class="facts">${list.map(f => fact(f, name)).join('')}</ul>` : '';
+  const more = why || m.trends.a.length || m.trends.b.length ? `<details data-id="${esc(m.id)}"${open.has(m.id) ? ' open' : ''}><summary>Why</summary>${why ? `<ul class="why">${why}</ul>` : ''}${trend(m.trends.a, m.a.name)}${trend(m.trends.b, m.b.name)}</details>` : '';
+  return `<article class="card match" style="--c:${g.c};--i:${Math.min(i, 8)}"><div class="top">${tag(m.game, `${m.event && m.event !== g.name ? ` · ${esc(m.event)}` : ''}${m.bo ? ` · Bo${m.bo}` : ''}`)}${status}</div>
+    <div class="teams">${team(m.a, 'a', pa)}${team(m.b, 'b', 100 - pa)}</div>
+    ${has ? `<div class="bar" role="img" aria-label="${esc(m.a.name)} ${pa}%, ${esc(m.b.name)} ${100 - pa}%"><i class="${favA ? 'f' : ''}" style="width:${pa}%"></i><i class="${favA ? '' : 'f'}" style="width:${100 - pa}%"></i></div>` : ''}
+    ${say}${m.live && has ? '<p class="note">Chances were set before the match started, not from the live score.</p>' : ''}
+    ${picks.length ? `<div class="mp">${picks.map(p => `<span title="${esc(p.note ?? '')}"><em>${pc(p.p)}%</em>${esc(p.text)}</span>`).join('')}</div>` : ''}
+    ${m.warnings.length && has ? `<div class="warn">${m.warnings.map(w => `<span>${esc(w)}</span>`).join('')}</div>` : ''}${more}</article>`;
+}
+function tested(game) {
+  const t = data.games[game]?.accuracy?.picks ?? {};
+  const parts = Object.entries(t).filter(([, v]) => v.n >= 30 && v.pct >= 78).map(([k, v]) => `${KIND[k] ?? k} ${v.pct}% of ${v.n}`);
+  return parts.length ? `<p class="note">${tag(game)} picks like these hit in testing: ${parts.join(', ')}.</p>` : '';
+}
+
+// ---------- views ----------
+function today() {
+  const c = combos();
+  let h = `<section class="hero"><h2>Today's best picks</h2><p>${new Date().toLocaleDateString([], { weekday: 'long', month: 'long', day: 'numeric' })}. Two ready-made combos, and the strongest pick in every game.</p></section>`;
+  h += `<h2>Daily combos <small>${c.hours === 24 ? 'next 24 hours' : 'next 2 days'}</small></h2><div class="grid two">`;
+  h += comboCard(c.safe, 'Safest combo', 'The surest picks, one per match.', 'linear-gradient(90deg,#33d69f,#2fd4ff)', 0, c.hours);
+  h += comboCard(c.big, 'Bigger combo', 'More picks for a bigger win, still only strong ones.', 'linear-gradient(90deg,#ffc43d,#ff5a8a)', 1, c.hours);
+  h += `</div><p class="note">Combined chances assume the picks don't affect each other, so each one comes from a different match.</p>`;
+  for (const [cat, label] of [['sports', 'Sports'], ['esports', 'Esports']]) h += `<h2>${label}</h2><div class="grid two">${Object.keys(GAMES).filter(g => GAMES[g].cat === cat).map(tile).join('')}</div>`;
+  const next = data.matches.filter(m => !m.live && m.start > Date.now()).slice(0, 8);
+  if (next.length) h += `<h2>Starting soon</h2><div class="compact">${next.map(m => {
+    const has = m.pA != null, f = has ? Math.max(m.pA, 1 - m.pA) : null, fav = has ? (m.pA >= 0.5 ? m.a.name : m.b.name) : '';
+    return `<button class="row-m" style="--c:${GAMES[m.game].c}" data-go="${GAMES[m.game].cat}/${m.game}"><span class="tm">${when(m.start)}</span><span class="vs">${tag(m.game)}<br>${versus(m)}</span><span class="fp">${has ? `${pc(f)}%<br>${esc(fav)}` : ''}</span></button>`;
+  }).join('')}</div>`;
+  return h;
+}
+function category(cat) {
+  const games = Object.keys(GAMES).filter(g => GAMES[g].cat === cat), shown = sub === 'all' ? games : [sub];
+  let h = `<div class="chips" role="group" aria-label="Choose a game"><button data-sub="all" aria-pressed="${sub === 'all'}">All<span class="n">${data.matches.filter(m => games.includes(m.game)).length}</span></button>${games.map(g => `<button data-sub="${g}" aria-pressed="${sub === g}" style="--c:${GAMES[g].c}"><span class="dot"></span>${esc(GAMES[g].name)}<span class="n">${data.matches.filter(m => m.game === g).length}</span></button>`).join('')}</div>`;
+  h += `<h2>Best picks</h2><div class="grid two">${shown.map(tile).join('')}</div>${shown.map(tested).join('')}`;
+  const list = data.matches.filter(m => shown.includes(m.game)), live = list.filter(m => m.live), next = list.filter(m => !m.live);
+  if (live.length) h += `<h2><span class="live">Live now</span></h2><div class="grid two">${live.map(card).join('')}</div>`;
+  let cur = '', i = 0;
+  for (const m of next) {
+    const d = day(m.start);
+    if (d !== cur) { h += `${cur ? '</div>' : ''}<h2>${esc(d)}</h2><div class="grid two">`; cur = d; i = 0; }
+    h += card(m, i++);
+  }
+  if (cur) h += '</div>';
+  for (const g of shown) {
+    const s = data.games[g];
+    if (!list.some(m => m.game === g)) h += `<div class="empty"><b>No ${esc(GAMES[g].name)} matches yet</b>${s?.error ? `Could not update this time (${esc(s.error)}). Trying again at the next update.` : g === 'lol' ? 'The top leagues are on their off-season break. Matches show up here as soon as they are scheduled.' : g === 'pba' ? 'Games show up here once Wikipedia lists them.' : 'Matches show up here once both teams are confirmed.'}</div>`;
+  }
+  return h;
 }
 
 function render() {
   if (!data) return;
-  const list = data.matches.filter(m => tab === 'all' || m.game === tab);
-  const tabs = Object.entries(GAMES).map(([k, n]) => `<button data-tab="${k}" aria-pressed="${k === tab}">${n}<span class="n">${data.matches.filter(m => k === 'all' || m.game === k).length}</span></button>`).join('');
-  if ($('tabs').dataset.h !== tabs) { const f = document.activeElement?.dataset?.tab; $('tabs').innerHTML = tabs; $('tabs').dataset.h = tabs; if (f) document.querySelector(`[data-tab="${f}"]`)?.focus(); }
-
-  const g = data.games[tab], acc = g?.accuracy;
-  $('about').innerHTML = acc?.tested >= 20 ? `Tested on ${acc.tested} recent ${SCOPE[tab]}: our pick won <b>${acc.pct}%</b> of the time.` + (acc.buckets['70-80']?.n >= 15 ? ` When we said 70 to 80%, it won ${Math.round(100 * acc.buckets['70-80'].right / acc.buckets['70-80'].n)}%.` : '') : tab === 'all' ? 'Win chances and recent trends for NBA, and top tier CS2, Dota 2 and Valorant.' : '';
-
-  let html = bestPicks(list), cur = '';
-  const live = list.filter(m => m.live), next = list.filter(m => !m.live);
-  if (live.length) html += '<h2>Live now</h2>' + live.map(card).join('');
-  for (const m of next) { const d = day(m.start); if (d !== cur) { cur = d; html += `<h2>${esc(d)}</h2>`; } html += card(m); }
-  for (const k of tab === 'all' ? Object.keys(data.games) : [tab]) {
-    const s = data.games[k];
-    if (s.error) html += `<div class="empty"><b>${GAMES[k]} could not update</b>${esc(s.error)}. Trying again at the next update.</div>`;
-    else if (s.loading && !data.matches.some(m => m.game === k)) html += `<div class="empty"><b>Loading ${GAMES[k]}</b>${esc(s.note ?? 'Reading past results. The first time can take several minutes.')}</div>`;
-    else if (!s.loading && !data.matches.some(m => m.game === k)) html += `<div class="empty"><b>No ${GAMES[k]} matches ready</b>No ${k === 'nba' ? 'games in the next two days' : k === 'valorant' ? 'VCT or Masters match has both teams confirmed yet' : 'tier 1 match has both teams confirmed yet'}. New ones are added every 12 hours.</div>`;
-  }
-  if (html !== last) { $('list').innerHTML = html; last = html; }
+  const tabs = Object.entries(TABS).map(([k, [label, icon]]) => `<button data-view="${k}"${k === view ? ' aria-current="page"' : ''}>${icon}<span>${label}</span></button>`).join('');
+  if ($('tabs').dataset.h !== tabs) { $('tabs').innerHTML = tabs; $('tabs').dataset.h = tabs; }
+  const html = view === 'today' ? today() : category(view);
+  if (html !== last) { $('main').innerHTML = html; last = html; }
 }
+function go(v, s = 'all') {
+  view = v; sub = s; history.pushState(null, '', '#' + v + (s !== 'all' ? '/' + s : ''));
+  last = ''; render(); window.scrollTo({ top: 0, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+}
+document.addEventListener('click', e => {
+  const b = e.target.closest('button');
+  if (!b) return;
+  if (b.dataset.view) go(b.dataset.view);
+  else if (b.dataset.sub) go(view, b.dataset.sub);
+  else if (b.dataset.go) { const [v, s] = b.dataset.go.split('/'); go(v, s); }
+});
+document.addEventListener('toggle', e => { const id = e.target.dataset?.id; if (id) e.target.open ? open.add(id) : open.delete(id); }, true);
 
-document.addEventListener('toggle', e => { const id = e.target.dataset?.id; if (id) { e.target.open ? open.add(id) : open.delete(id); } }, true);
-$('tabs').addEventListener('click', e => { const b = e.target.closest('button'); if (b) { tab = b.dataset.tab; history.replaceState(null, '', '#' + tab); render(); } });
-
-// Between updates the page itself works out what has started or ended.
+// ---------- keeping it current ----------
 // Esports have no live feed here, so a match is taken as over after its usual longest length.
-const hours = m => m.game === 'nba' ? 7 : { 1: 1.5, 2: 3, 3: 4 }[m.bo] ?? (m.bo ? 6 : 4);
+const hours = m => m.game === 'nba' ? 7 : m.game === 'pba' ? 3 : { 1: 1.5, 2: 3, 3: 4, 5: 6 }[m.bo] ?? 4;
 function tidy() {
   const now = Date.now();
   data.matches = data.matches.filter(m => !m.done && m.start > now - hours(m) * 36e5);
   for (const m of data.matches) if (m.game !== 'nba') m.live = m.start <= now;
 }
-// Live NBA scores come straight from ESPN, every time the page refreshes.
 async function nbaScores() {
   const on = data.matches.filter(m => m.game === 'nba' && m.start <= Date.now() + 6e5);
   if (!on.length) return;
   try {
-    const days = [...new Set(on.map(m => new Date(m.start - 10 * 36e5).toISOString().slice(0, 10).replaceAll('-', '')))];
-    for (const d of days) {
+    for (const d of [...new Set(on.map(m => new Date(m.start - 10 * 36e5).toISOString().slice(0, 10).replaceAll('-', '')))]) {
       const j = await (await fetch('https://site.api.espn.com/apis/site/v2/sports/basketball/nba/scoreboard?dates=' + d)).json();
       for (const e of j.events ?? []) {
         const m = on.find(x => x.id === 'nba-' + e.id), c = e.competitions[0];
@@ -233,7 +364,7 @@ async function nbaScores() {
     }
   } catch { /* keep the scores from the last update */ }
 }
-
+let timer;
 async function load() {
   try {
     const res = await fetch('data.json?t=' + Math.floor(Date.now() / 6e4), { cache: 'no-store' });
@@ -242,17 +373,20 @@ async function load() {
     await nbaScores();
     tidy();
     const at = Math.max(0, ...Object.values(data.games).map(g => g.updated ?? 0));
-    $('fresh').textContent = at ? (Date.now() - at > 16 * 36e5 ? `Update is late. Last one: ${day(at)}, ${time(at)}` : `Updated ${time(at)}, refreshes every 12 hours`) : 'Loading for the first time…';
+    $('fresh').textContent = Date.now() - at > 5 * 36e5 ? `Update is late. Last one: ${day(at)}, ${time(at)}` : `Updated ${time(at)} · refreshes every 3 hours`;
     render();
-  } catch { $('fresh').textContent = 'Connection lost. Trying again…'; }
-  const busy = data && Object.values(data.games).some(g => g.loading && !g.updated);
+  } catch { $('fresh').textContent = data ? 'Offline. Showing the last picks.' : 'Connection lost. Trying again…'; }
   clearTimeout(timer);
-  timer = setTimeout(load, busy ? 5000 : 60000);
+  timer = setTimeout(load, 60000);
 }
-let timer;
-// Refresh at once when the phone comes back to this page.
 document.addEventListener('visibilitychange', () => { if (!document.hidden) load(); });
 load();
+
+// Installable as an app.
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
+let installPrompt;
+window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); installPrompt = e; $('install').style.display = 'block'; });
+$('install').addEventListener('click', async () => { if (!installPrompt) return; installPrompt.prompt(); await installPrompt.userChoice; installPrompt = null; $('install').style.display = 'none'; });
 </script>
 </body>
 </html>
