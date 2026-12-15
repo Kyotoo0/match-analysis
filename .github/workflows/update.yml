@@ -1,27 +1,44 @@
-# Rebuilds the site every 12 hours. To stop it: delete the repository,
-# or open the Actions tab, choose this workflow and press "Disable workflow".
+# Rebuilds the site about every 3 hours. Each update books the next one through the
+# "every-3-hours" environment, whose wait timer holds it back for 3 hours without using a machine.
+# The schedule below only restarts that chain if it ever breaks.
+# To stop everything: delete the repository, or open the Actions tab, choose this workflow
+# and press "Disable workflow".
 name: Update matches
 
 on:
   schedule:
-    - cron: '17 10,22 * * *' # UTC: 6:17 PM and 6:17 AM in UTC+8
+    - cron: '43 1,7,13,19 * * *'
   push:
     branches: [main]
   workflow_dispatch:
+    inputs:
+      chain:
+        description: Wait 3 hours first, then update and book the next one
+        type: boolean
+        default: false
 
 permissions:
+  actions: write # to book the next update
   contents: write # only for the monthly heartbeat below
   pages: write
   id-token: write
 
-concurrency:
-  group: site
-  cancel-in-progress: false
-
 jobs:
-  update:
+  wait:
+    if: github.event_name == 'workflow_dispatch' && inputs.chain
     runs-on: ubuntu-latest
-    timeout-minutes: 40
+    environment: every-3-hours
+    steps:
+      - run: echo "3 hours are up"
+
+  update:
+    needs: wait
+    if: ${{ !cancelled() && (needs.wait.result == 'success' || needs.wait.result == 'skipped') }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    concurrency:
+      group: site
+      cancel-in-progress: false
     environment:
       name: github-pages
       url: ${{ steps.deploy.outputs.page_url }}
@@ -52,9 +69,19 @@ jobs:
       - id: deploy
         uses: actions/deploy-pages@v5
 
+      # Book the next update, unless one is already waiting.
+      - name: Book the next update
+        if: ${{ !cancelled() }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          waiting=$(gh run list --workflow update.yml --event workflow_dispatch --status waiting --json databaseId --jq 'length')
+          if [ "$waiting" = "0" ]; then gh workflow run update.yml -f chain=true; echo "Booked"; else echo "Already booked"; fi
+
       # GitHub pauses schedules after 60 days without a commit. One tiny commit a month prevents that.
       - name: Monthly heartbeat
-        if: github.event_name == 'schedule'
+        if: github.event_name != 'push'
         run: |
           month=$(date -u +%Y-%m)
           if [ "$(cat .heartbeat 2>/dev/null)" != "$month" ]; then
@@ -63,5 +90,6 @@ jobs:
             git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
             git add .heartbeat
             git commit -m "Monthly heartbeat"
+            git pull --rebase
             git push
           fi
