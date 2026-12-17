@@ -31,7 +31,7 @@ a { color: inherit; }
 
 /* header */
 header { display: flex; align-items: center; gap: 12px; }
-.logo { width: 38px; height: 38px; border-radius: 11px; background: linear-gradient(135deg, #1d2f7a, #6a2fb0); display: grid; place-items: center; box-shadow: 0 6px 20px #6a2fb055; flex: none; }
+.logo { width: 38px; height: 38px; border-radius: 11px; background: linear-gradient(135deg, #080a1e, #24104a); display: grid; place-items: center; box-shadow: 0 6px 20px #6a2fb055; flex: none; }
 h1 { font: 700 21px/1.1 var(--num); letter-spacing: .2px; }
 #fresh { color: var(--soft); font-size: 12.5px; }
 .grow { flex: 1; min-width: 0; }
@@ -67,12 +67,12 @@ h2 small { font: 400 13px "Segoe UI", system-ui, sans-serif; color: var(--soft);
 .hero p { color: #c9d3ff; font-size: 14px; max-width: 60ch; }
 .grid { display: grid; gap: 14px; }
 @media (min-width: 700px) { .grid.two { grid-template-columns: 1fr 1fr; } }
-.card { background: linear-gradient(180deg, var(--card2), var(--card)); border: 1px solid var(--line); border-radius: var(--r); padding: 16px; position: relative; animation: rise .45s both; animation-delay: calc(var(--i, 0) * 45ms); min-width: 0; }
+.card { background: linear-gradient(180deg, #1b2548d0, #151d3bd0); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); border: 1px solid var(--line); border-radius: var(--r); padding: 16px; position: relative; animation: rise .45s both; animation-delay: calc(var(--i, 0) * 45ms); min-width: 0; }
 @keyframes rise { from { opacity: 0; transform: translateY(10px); } }
 
 /* probability ring */
 .ring { --size: 52px; width: var(--size); height: var(--size); flex: none; border-radius: 50%; display: grid; place-items: center; background: conic-gradient(var(--c, var(--good)) calc(var(--p) * 1%), #ffffff14 0); animation: fill 1s ease-out both; position: relative; }
-.ring::before { content: ""; position: absolute; inset: 5px; border-radius: 50%; background: var(--card); }
+.ring::before { content: ""; position: absolute; inset: 5px; border-radius: 50%; background: #141b38; }
 .ring b { position: relative; font: 700 15px var(--num); font-variant-numeric: tabular-nums; }
 .ring.big { --size: 84px; }
 .ring.big::before { inset: 7px; }
@@ -155,16 +155,11 @@ footer { margin-top: 40px; color: var(--faint); font-size: 12.5px; display: grid
 
 /* glowing ace in the background */
 .bgace { position: fixed; inset: 0; z-index: -1; overflow: hidden; pointer-events: none; }
-.bgace .c1 { position: absolute; width: min(56vw, 340px); right: -6vw; top: 16vh; opacity: .13; filter: drop-shadow(0 0 28px #ffc43d) drop-shadow(0 0 60px #7c6cff); animation: drift 16s ease-in-out infinite alternate, glow 4s ease-in-out infinite alternate; transform-origin: 50% 60%; }
-.bgace .s { position: absolute; color: #7c6cff; opacity: .1; text-shadow: 0 0 24px #7c6cff; animation: float 12s ease-in-out infinite alternate; }
-.bgace .s1 { left: 6vw; top: 58vh; font-size: 90px; }
-.bgace .s2 { left: 42vw; top: 6vh; font-size: 46px; animation-delay: -4s; color: #ffc43d; text-shadow: 0 0 20px #ffc43d; }
-.bgace .s3 { left: 70vw; top: 78vh; font-size: 64px; animation-delay: -8s; }
-@keyframes drift { from { transform: rotate(-14deg) translateY(0); } to { transform: rotate(8deg) translateY(-40px); } }
-@keyframes glow { from { opacity: .09; } to { opacity: .2; } }
-@keyframes float { from { transform: translateY(0) rotate(-8deg); } to { transform: translateY(-50px) rotate(10deg); } }
-.logo { animation: shine 3.5s ease-in-out infinite alternate; }
-@keyframes shine { from { box-shadow: 0 6px 20px #6a2fb055; } to { box-shadow: 0 0 22px #ffc43d88; } }
+.bgace .big { position: absolute; width: min(92vw, 560px); left: 50%; top: 50%; margin: calc(min(92vw, 560px) / -2) 0 0 calc(min(92vw, 560px) / -2); opacity: .3; filter: drop-shadow(0 0 4px #3eebff) drop-shadow(0 0 14px #3eebff) drop-shadow(0 0 40px #2a9dff); animation: hover 14s ease-in-out infinite alternate, neon 6s linear infinite; }
+@keyframes hover { from { transform: translateY(-24px) rotate(-4deg) scale(.96); } to { transform: translateY(24px) rotate(4deg) scale(1.04); } }
+/* a slow neon pulse with the odd flicker */
+@keyframes neon { 0%, 100% { opacity: .22; } 40% { opacity: .34; } 42% { opacity: .12; } 43% { opacity: .32; } 70% { opacity: .26; } }
+.logo svg { filter: drop-shadow(0 0 3px #3eebff) drop-shadow(0 0 8px #3eebff); }
 
 /* logos */
 .lg { display: inline-flex; gap: 3px; vertical-align: middle; margin-right: 6px; }
@@ -174,7 +169,9 @@ footer { margin-top: 40px; color: var(--faint); font-size: 12.5px; display: grid
 .row-m .vs .lg { margin: 2px 6px 0 0; }
 
 /* handicaps and builders */
-.hc { display: grid; gap: 8px; }
+.hc { display: grid; gap: 8px; padding: 0; }
+.gh { display: flex; align-items: center; gap: 8px; margin: 18px 0 8px; font: 700 15px var(--num); color: var(--c); text-transform: uppercase; letter-spacing: .4px; }
+.gh small { margin-left: auto; color: var(--faint); font: 400 12px "Segoe UI", system-ui, sans-serif; text-transform: none; }
 .hc li { list-style: none; display: grid; grid-template-columns: 46px 1fr; gap: 10px; align-items: center; background: var(--card); border: 1px solid var(--line); border-left: 3px solid var(--c); border-radius: 12px; padding: 10px 12px; }
 .hc .pc { font: 700 16px var(--num); color: var(--good); }
 .hc b { display: block; font-weight: 600; }
@@ -211,12 +208,11 @@ footer { margin-top: 40px; color: var(--faint); font-size: 12.5px; display: grid
 </head>
 <body>
 <div class="bgace" aria-hidden="true">
-  <svg class="c1" viewBox="0 0 200 280"><defs><linearGradient id="cg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff8e6"/><stop offset="1" stop-color="#cfd6ff"/></linearGradient></defs><rect x="6" y="6" width="188" height="268" rx="22" fill="url(#cg)" stroke="#ffc43d" stroke-width="5"/><text x="22" y="58" font-size="46" font-weight="800" font-family="Segoe UI,Arial" fill="#1a1838">A</text><text x="178" y="222" font-size="46" font-weight="800" font-family="Segoe UI,Arial" fill="#1a1838" transform="rotate(180 166 206)">A</text><path d="M100 70c-16 22-42 38-42 60a22 22 0 0 0 37 16l-8 30h26l-8-30a22 22 0 0 0 37-16c0-22-26-38-42-60z" fill="#2b1d5e"/></svg>
-  <span class="s s1">♠</span><span class="s s2">♠</span><span class="s s3">♠</span>
+  <svg class="big" viewBox="-1 -1 26 26"><path d="M12 1.5C9.6 5.6 2.8 9 2.8 14a5 5 0 0 0 8 4c-.3 1.9-1.3 3.3-3 4h8.4c-1.7-.7-2.7-2.1-3-4a5 5 0 0 0 8-4c0-5-6.8-8.4-9.2-12.5z" fill="none" stroke="#3eebff" stroke-width=".45" stroke-linejoin="round"/><path d="M12 1.5C9.6 5.6 2.8 9 2.8 14a5 5 0 0 0 8 4c-.3 1.9-1.3 3.3-3 4h8.4c-1.7-.7-2.7-2.1-3-4a5 5 0 0 0 8-4c0-5-6.8-8.4-9.2-12.5z" fill="none" stroke="#e9ffff" stroke-width=".16" stroke-linejoin="round"/></svg>
 </div>
 <div class="wrap">
   <header>
-    <div class="logo" aria-hidden="true"><svg width="26" height="30" viewBox="0 0 26 30"><rect x="1.5" y="1.5" width="23" height="27" rx="4" fill="#fbfaf5" stroke="#ffc43d" stroke-width="1.6"/><text x="5" y="9.5" font-size="7.5" font-weight="800" font-family="Segoe UI,Arial" fill="#141628">A</text><path d="M13 8.5c-2 2.7-5 4.6-5 7.3a2.7 2.7 0 0 0 4.6 1.9L11.8 21h2.4l-.8-3.3a2.7 2.7 0 0 0 4.6-1.9c0-2.7-3-4.6-5-7.3z" fill="#2b1d5e"/></svg></div>
+    <div class="logo" aria-hidden="true"><svg width="26" height="26" viewBox="-1 -1 26 26"><path d="M12 1.5C9.6 5.6 2.8 9 2.8 14a5 5 0 0 0 8 4c-.3 1.9-1.3 3.3-3 4h8.4c-1.7-.7-2.7-2.1-3-4a5 5 0 0 0 8-4c0-5-6.8-8.4-9.2-12.5z" fill="none" stroke="#3eebff" stroke-width="1.8" stroke-linejoin="round"/><path d="M12 1.5C9.6 5.6 2.8 9 2.8 14a5 5 0 0 0 8 4c-.3 1.9-1.3 3.3-3 4h8.4c-1.7-.7-2.7-2.1-3-4a5 5 0 0 0 8-4c0-5-6.8-8.4-9.2-12.5z" fill="none" stroke="#e9ffff" stroke-width=".7" stroke-linejoin="round"/></svg></div>
     <div class="grow"><h1>Ace</h1><div id="fresh" role="status">Loading…</div></div>
     <button id="install" type="button">Install app</button>
   </header>
@@ -348,10 +344,16 @@ function card(m, i) {
     ${m.builder?.length ? `<div class="bb"><h4><span>Bet builder · ${m.builder.length} picks</span><span>${pc(product(m.builder))}%</span></h4><ol>${m.builder.map(l => `<li><em>${pc(l.p)}%</em>${esc(l.text)}<small>${esc(l.note)}</small></li>`).join('')}</ol></div>` : ''}
     ${m.warnings.length && has ? `<div class="warn">${m.warnings.map(w => `<span>${esc(w)}</span>`).join('')}</div>` : ''}${more}</article>`;
 }
-function handicapList(list, when2) {
-  const hs = list.flatMap(m => picksOf(m).filter(p => p.kind === 'handicap').sort(byP).slice(0, 1)).sort(byP).slice(0, 8);
-  if (!hs.length) return '';
-  return `<h2>Handicaps <small>${when2} · a head start in points or maps</small></h2><ul class="hc">${hs.map(p => `<li style="--c:${GAMES[p.m.game].c}"><span class="pc">${pc(p.p)}%</span><span><b>${esc(p.text)}</b><small>${mini(p.m)}${tag(p.m.game)} · ${versus(p.m)} · ${when(p.m.start)}</small>${p.note ? `<small>${esc(p.note)}</small>` : ''}</span></li>`).join('')}</ul>`;
+// Handicaps, NBA first, then each esport under its own heading. PBA is left out.
+function handicaps(list, label) {
+  const best = games => list.filter(m => games.includes(m.game)).flatMap(m => picksOf(m).filter(p => p.kind === 'handicap').sort(byP).slice(0, 1)).sort(byP);
+  const li = p => `<li style="--c:${GAMES[p.m.game].c}"><span class="pc">${pc(p.p)}%</span><span><b>${esc(p.text)}</b><small>${mini(p.m)}${versus(p.m)} · ${when(p.m.start)}</small>${p.note ? `<small>${esc(p.note)}</small>` : ''}</span></li>`;
+  let h = '';
+  const nba = best(['nba']).slice(0, 8);
+  if (nba.length) h += `<h2>NBA handicaps <small>${label} · a head start in points</small></h2><ul class="hc">${nba.map(li).join('')}</ul>`;
+  const es = Object.keys(GAMES).filter(g => GAMES[g].cat === 'esports').map(g => [g, best([g]).slice(0, 5)]).filter(([, l]) => l.length);
+  if (es.length) h += `<h2>Esports handicaps <small>${label} · a head start in maps</small></h2>${es.map(([g, l]) => `<h3 class="gh" style="--c:${GAMES[g].c}"><span class="dot"></span>${esc(GAMES[g].name)}<small>${l.length} pick${l.length > 1 ? 's' : ''}</small></h3><ul class="hc">${l.map(li).join('')}</ul>`).join('')}`;
+  return h;
 }
 function builderCard(m, i) {
   const p = product(m.builder);
@@ -371,7 +373,7 @@ function teamPage() {
   if (!T) return `${back}<div class="empty"><b>Team not found</b>It may show up after the next update.</div>`;
   const next = data.matches.filter(m => m.game === 'nba' && (m.a.team === teamId || m.b.team === teamId));
   const rows = T.players.map((p, i) => `<div class="pl card" style="--i:${Math.min(i, 10)}">${p.face ? `<img class="face" src="${esc(p.face)}" alt="" loading="lazy" onerror="this.style.visibility='hidden'">` : '<span class="face"></span>'}<div><div class="nm">${esc(p.name)}<small>${POSN[p.pos] ?? ''}${p.jersey ? ' · #' + esc(p.jersey) : ''}</small>${p.hurt ? `<span class="hurt">${esc(p.hurt)}</span>` : ''}</div>${p.gp ? `<div class="stats"><span><b>${p.pts}</b>PPG</span><span><b>${p.reb}</b>RPG</span><span><b>${p.ast}</b>APG</span><span><b>${p.tpm}</b>3PM</span><span><b>${p.min}</b>MIN</span><span><b>${p.gp}</b>games</span></div>` : '<div class="stats">No games this season yet</div>'}</div></div>`).join('');
-  return `${back}<div class="thead">${T.logo ? `<img src="${esc(T.logo)}" alt="">` : ''}<div><h2>${esc(T.full)}</h2><span class="meta">${esc(T.record)} · today's roster, this season's averages</span></div></div>${next.length ? `<h2>Next game</h2><div class="grid two">${next.map(card).join('')}</div>` : ''}<h2>Players</h2><div class="roster">${rows}</div>`;
+  return `${back}<div class="thead">${T.logo ? `<img src="${esc(T.logo)}" alt="">` : ''}<div><h2>${esc(T.full)}</h2><span class="meta">${esc(T.record)} · today's roster · stats include every game up to ${time(data.games.nba.updated)}, ${day(data.games.nba.updated).split(',')[0]}, and refresh every 3 hours</span></div></div>${next.length ? `<h2>Next game</h2><div class="grid two">${next.map(card).join('')}</div>` : ''}<h2>Players</h2><div class="roster">${rows}</div>`;
 }
 function tested(game) {
   const t = data.games[game]?.accuracy?.picks ?? {};
@@ -387,7 +389,7 @@ function today() {
   h += comboCard(c.safe, 'Safest combo', 'The surest picks, one per match.', 'linear-gradient(90deg,#33d69f,#2fd4ff)', 0);
   h += comboCard(c.big, 'Bigger combo', 'More picks for a bigger win, still only strong ones.', 'linear-gradient(90deg,#ffc43d,#ff5a8a)', 1);
   h += `</div><p class="note">Combined chances assume the picks don't affect each other, so each one comes from a different match.</p>`;
-  h += handicapList(soon(24), 'next 24 hours');
+  h += handicaps(soon(24), 'next 24 hours');
   const bbs = soon(24, ['nba']).filter(m => m.builder?.length >= 5).sort((x, y) => product(y.builder) - product(x.builder)).slice(0, 3);
   if (bbs.length) h += `<h2>NBA bet builders <small>5 to 8 player picks in one game, where the matchup leans</small></h2><div class="grid two">${bbs.map(builderCard).join('')}</div><p class="note">${builderNote()}</p>`;
   for (const [cat, label] of [['sports', 'Sports'], ['esports', 'Esports']]) h += `<h2>${label}</h2><div class="grid two">${Object.keys(GAMES).filter(g => GAMES[g].cat === cat).map(tile).join('')}</div>`;
@@ -402,8 +404,8 @@ function category(cat) {
   const games = Object.keys(GAMES).filter(g => GAMES[g].cat === cat), shown = sub === 'all' ? games : [sub];
   let h = `<div class="chips" role="group" aria-label="Choose a game"><button data-sub="all" aria-pressed="${sub === 'all'}">All<span class="n">${data.matches.filter(m => games.includes(m.game)).length}</span></button>${games.map(g => `<button data-sub="${g}" aria-pressed="${sub === g}" style="--c:${GAMES[g].c}"><span class="dot"></span>${esc(GAMES[g].name)}<span class="n">${data.matches.filter(m => m.game === g).length}</span></button>`).join('')}</div>`;
   h += `<h2>Best picks</h2><div class="grid two">${shown.map(tile).join('')}</div>${shown.map(tested).join('')}`;
-  h += handicapList(data.matches.filter(m => shown.includes(m.game) && !m.live), 'upcoming');
   if (sub === 'nba') h += teamGrid();
+  h += handicaps(data.matches.filter(m => shown.includes(m.game) && !m.live), 'upcoming');
   const list = data.matches.filter(m => shown.includes(m.game)), live = list.filter(m => m.live), next = list.filter(m => !m.live);
   if (live.length) h += `<h2><span class="live">Live now</span></h2><div class="grid two">${live.map(card).join('')}</div>`;
   let cur = '', i = 0;
