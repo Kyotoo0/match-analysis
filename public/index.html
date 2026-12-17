@@ -158,6 +158,8 @@ button.gm:hover { border-color: var(--accent2); }
 .score .big { font: 700 34px var(--num); color: var(--soft); }
 .score .big.win { color: var(--ink); }
 .score .mid { display: grid; justify-items: center; color: var(--soft); font-size: 13px; }
+.ttabs { margin-top: 18px; }
+.ttabs button { flex: 1; justify-content: center; }
 .chips button .ph, .chips button img { width: 20px; height: 20px; }
 .totals { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-top: 12px; }
 .totals span { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 7px 8px; display: grid; gap: 1px; align-content: start; }
@@ -425,6 +427,7 @@ function gameRow(g, me) {
   const inner = `<span class="gd">${shortDate(g.t)}</span><span class="go">${home ? 'vs' : '@'} ${logo({ name: opp.name, logo: opp.logo })}<b>${esc(opp.abbr)}</b></span>${played ? `<span class="gs ${won ? 'w' : 'l'}">${won ? 'W' : 'L'} ${us}-${them}</span>` : `<span class="gs">${time(g.t)}</span>`}`;
   return `<button class="gm" data-game="${esc(g.id)}">${inner}<span class="chev">›</span></button>`;
 }
+let teamTab = 'schedule';
 function teamPage() {
   const T = data.games.nba?.teams?.[teamId], back = '<button class="back" data-go="sports/nba">← NBA</button>';
   if (!T) return `${back}<div class="empty"><b>Team not found</b>It may show up after the next update.</div>`;
@@ -434,9 +437,10 @@ function teamPage() {
   const rows = T.players.map((p, i) => `<div class="pl card" style="--i:${Math.min(i, 10)}">${p.face ? `<img class="face" src="${esc(p.face)}" alt="" loading="lazy" onerror="this.style.visibility='hidden'">` : '<span class="face"></span>'}<div><div class="nm">${esc(p.name)}<small>${POSN[p.pos] ?? ''}${p.jersey ? ' · #' + esc(p.jersey) : ''}</small>${p.hurt ? `<span class="hurt">${esc(p.hurt)}</span>` : ''}</div>${p.gp ? `<div class="stats"><span><b>${p.pts}</b>PPG</span><span><b>${p.reb}</b>RPG</span><span><b>${p.ast}</b>APG</span><span><b>${p.tpm}</b>3PM</span><span><b>${p.min}</b>MIN</span><span><b>${p.gp}</b>games</span></div>` : '<div class="stats">No games this season yet</div>'}</div></div>`).join('');
   return `${back}<div class="thead">${T.logo ? `<img src="${esc(T.logo)}" alt="">` : ''}<div><h2>${esc(T.full)}</h2><span class="meta">${esc([T.record, T.seed && T.seed + ' seed'].filter(Boolean).join(' · '))}</span></div></div>
     ${next.length ? `<h2>Next game</h2><div class="grid two">${next.map(card).join('')}</div>` : ''}
-    ${coming.length ? `<h2>Schedule <small>tap a game for both teams' players</small></h2><div class="games">${coming.map(g => gameRow(g, teamId)).join('')}</div>` : ''}
-    ${past.length ? `<h2>Results <small>tap a game for the box score</small></h2><div class="games">${past.map(g => gameRow(g, teamId)).join('')}</div>` : ''}
-    <h2>Players <small>this season's averages</small></h2><div class="roster">${rows}</div>`;
+    <div class="chips ttabs" role="group" aria-label="Choose what to show">${[['schedule', 'Schedule'], ['results', 'Results'], ['players', 'Players']].map(([k, l]) => `<button data-ttab="${k}" aria-pressed="${teamTab === k}">${l}</button>`).join('')}</div>
+    ${teamTab === 'schedule' ? (coming.length ? `<p class="note">Tap a game for both teams' players.</p><div class="games">${coming.map(g => gameRow(g, teamId)).join('')}</div>` : '<div class="empty"><b>No games coming up</b></div>')
+    : teamTab === 'results' ? (past.length ? `<p class="note">Tap a game for the box score.</p><div class="games">${past.map(g => gameRow(g, teamId)).join('')}</div>` : '<div class="empty"><b>No games played yet</b></div>')
+    : `<p class="note">This season's averages.</p><div class="roster">${rows}</div>`}`;
 }
 // Box scores load straight from ESPN when a game is opened.
 const boxes = {};
@@ -543,8 +547,9 @@ document.addEventListener('click', e => {
   if (b.dataset.view) go(b.dataset.view);
   else if (b.dataset.sub) go(view, b.dataset.sub);
   else if (b.dataset.go) { const [v, s] = b.dataset.go.split('/'); go(v, s); }
-  else if (b.dataset.team) { e.preventDefault(); go('team', b.dataset.team); } // inside a card header, don't also open the card
+  else if (b.dataset.team) { e.preventDefault(); teamTab = 'schedule'; go('team', b.dataset.team); } // inside a card header, don't also open the card
   else if (b.dataset.game) { boxSide = 'a'; go('game', b.dataset.game); }
+  else if (b.dataset.ttab) { teamTab = b.dataset.ttab; last = ''; render(); }
   else if (b.dataset.side) { boxSide = b.dataset.side; last = ''; render(); }
   else if (b.dataset.back) history.length > 1 ? history.back() : go('sports', 'nba');
 });
