@@ -170,6 +170,10 @@ button.gm:hover { border-color: var(--accent2); }
 .box tbody th, .box thead th:first-child { text-align: left; position: sticky; left: 0; background: var(--card); font-weight: 600; }
 .box tr.starter th { color: var(--ink); }
 .box td.dnp { color: var(--faint); text-align: left; }
+.who { display: flex; align-items: center; gap: 8px; }
+.who small.hurt { display: block; margin: 0; font-weight: 400; }
+.mug { width: 30px; height: 30px; border-radius: 50%; object-fit: cover; object-position: top; background: #ffffff12; flex: none; display: inline-block; }
+.score .rec { color: var(--faint); font-size: 12px; text-align: center; }
 summary { cursor: pointer; color: var(--accent2); font-weight: 600; font-size: 14px; padding: 6px 0; list-style: none; }
 summary::-webkit-details-marker { display: none; }
 summary::after { content: " ▾"; }
@@ -419,18 +423,18 @@ function gameRow(g, me) {
   const home = g.h === me, opp = teamOf(home ? g.a : g.h), played = g.hs != null;
   const us = home ? g.hs : g.as, them = home ? g.as : g.hs, won = us > them;
   const inner = `<span class="gd">${shortDate(g.t)}</span><span class="go">${home ? 'vs' : '@'} ${logo({ name: opp.name, logo: opp.logo })}<b>${esc(opp.abbr)}</b></span>${played ? `<span class="gs ${won ? 'w' : 'l'}">${won ? 'W' : 'L'} ${us}-${them}</span>` : `<span class="gs">${time(g.t)}</span>`}`;
-  return played ? `<button class="gm" data-game="${esc(g.id)}">${inner}<span class="chev">›</span></button>` : `<div class="gm">${inner}</div>`;
+  return `<button class="gm" data-game="${esc(g.id)}">${inner}<span class="chev">›</span></button>`;
 }
 function teamPage() {
   const T = data.games.nba?.teams?.[teamId], back = '<button class="back" data-go="sports/nba">← NBA</button>';
   if (!T) return `${back}<div class="empty"><b>Team not found</b>It may show up after the next update.</div>`;
-  const next = data.matches.filter(m => m.game === 'nba' && (m.a.team === teamId || m.b.team === teamId));
+  const next = data.matches.filter(m => m.game === 'nba' && (m.a.team === teamId || m.b.team === teamId)).slice(0, 1);
   const mine = sched().filter(g => g.h === teamId || g.a === teamId);
   const past = mine.filter(g => g.hs != null).reverse(), coming = mine.filter(g => g.hs == null && g.t > Date.now() - 4 * 36e5).slice(0, 10);
   const rows = T.players.map((p, i) => `<div class="pl card" style="--i:${Math.min(i, 10)}">${p.face ? `<img class="face" src="${esc(p.face)}" alt="" loading="lazy" onerror="this.style.visibility='hidden'">` : '<span class="face"></span>'}<div><div class="nm">${esc(p.name)}<small>${POSN[p.pos] ?? ''}${p.jersey ? ' · #' + esc(p.jersey) : ''}</small>${p.hurt ? `<span class="hurt">${esc(p.hurt)}</span>` : ''}</div>${p.gp ? `<div class="stats"><span><b>${p.pts}</b>PPG</span><span><b>${p.reb}</b>RPG</span><span><b>${p.ast}</b>APG</span><span><b>${p.tpm}</b>3PM</span><span><b>${p.min}</b>MIN</span><span><b>${p.gp}</b>games</span></div>` : '<div class="stats">No games this season yet</div>'}</div></div>`).join('');
   return `${back}<div class="thead">${T.logo ? `<img src="${esc(T.logo)}" alt="">` : ''}<div><h2>${esc(T.full)}</h2><span class="meta">${esc([T.record, T.seed && T.seed + ' seed'].filter(Boolean).join(' · '))}</span></div></div>
     ${next.length ? `<h2>Next game</h2><div class="grid two">${next.map(card).join('')}</div>` : ''}
-    ${coming.length ? `<h2>Schedule</h2><div class="games">${coming.map(g => gameRow(g, teamId)).join('')}</div>` : ''}
+    ${coming.length ? `<h2>Schedule <small>tap a game for both teams' players</small></h2><div class="games">${coming.map(g => gameRow(g, teamId)).join('')}</div>` : ''}
     ${past.length ? `<h2>Results <small>tap a game for the box score</small></h2><div class="games">${past.map(g => gameRow(g, teamId)).join('')}</div>` : ''}
     <h2>Players <small>this season's averages</small></h2><div class="roster">${rows}</div>`;
 }
@@ -444,21 +448,34 @@ async function loadBox(id) {
   catch { boxes[id] = 'failed'; }
   last = ''; render();
 }
+const face = (src, name) => src ? `<img class="mug" src="${esc(src)}" alt="" loading="lazy" onerror="this.style.visibility='hidden'">` : `<span class="mug"></span>`;
+const espnFace = id => `https://a.espncdn.com/i/headshots/nba/players/full/${id}.png`;
 function gamePage() {
   const g = sched().find(x => x.id === gameId), back = '<button class="back" data-back="1">← Back</button>';
   if (!g) return `${back}<div class="empty"><b>Game not found</b></div>`;
-  const H = teamOf(g.h), A = teamOf(g.a), b = boxes[gameId];
-  if (!b) loadBox(gameId);
+  const H = teamOf(g.h), A = teamOf(g.a), played = g.hs != null;
   const sideId = boxSide === 'a' ? g.a : g.h; // away team first, as on a scoreboard
-  const head = `${back}<div class="score card"><div class="st">${logo({ name: A.name, logo: A.logo })}<b>${esc(A.abbr)}</b><span class="big${g.as > g.hs ? ' win' : ''}">${g.as}</span></div><div class="mid"><span>Final</span><small>${shortDate(g.t)}</small></div><div class="st">${logo({ name: H.name, logo: H.logo })}<b>${esc(H.abbr)}</b><span class="big${g.hs > g.as ? ' win' : ''}">${g.hs}</span></div></div>
+  const mid = played ? `<span>Final</span><small>${shortDate(g.t)}</small>` : `<span>${shortDate(g.t)}</span><small>${time(g.t)}</small>`;
+  const st = (T, pts, win) => `<div class="st">${logo({ name: T.name, logo: T.logo })}<b>${esc(T.abbr)}</b>${played ? `<span class="big${win ? ' win' : ''}">${pts}</span>` : `<small class="rec">${esc([T.record, T.seed].filter(Boolean).join(' · '))}</small>`}</div>`;
+  const head = `${back}<div class="score card">${st(A, g.as, g.as > g.hs)}<div class="mid">${mid}</div>${st(H, g.hs, g.hs > g.as)}</div>
     <div class="chips" role="group" aria-label="Choose a team">${[['a', A], ['b', H]].map(([s, T]) => `<button data-side="${s}" aria-pressed="${boxSide === s}">${logo({ name: T.name, logo: T.logo })}${esc(T.abbr)} ${esc(T.name)}</button>`).join('')}</div>`;
+
+  // A game still to come: each team's players with this season's averages.
+  if (!played) {
+    const T = teamOf(sideId), list = (T.players ?? []).filter(p => p.gp);
+    return head + `<div class="boxwrap"><table class="box"><thead><tr><th>Player</th><th>PPG</th><th>RPG</th><th>APG</th><th>3PM</th><th>MIN</th><th>GP</th></tr></thead><tbody>${list.map(p => `<tr><th><span class="who">${face(p.face, p.name)}<span>${esc(p.name)}${p.hurt ? `<small class="hurt">${esc(p.hurt)}</small>` : ''}</span></span></th><td>${p.pts}</td><td>${p.reb}</td><td>${p.ast}</td><td>${p.tpm}</td><td>${p.min}</td><td>${p.gp}</td></tr>`).join('')}</tbody></table></div><p class="note">This season's averages, from today's roster.</p>`;
+  }
+
+  // A finished game: the box score, loaded from ESPN.
+  const b = boxes[gameId];
+  if (!b) loadBox(gameId);
   if (!b || b === 'loading') return head + '<div class="sk"></div>';
   if (b === 'failed') return head + '<div class="empty"><b>Could not load this box score</b>Check the connection and try again.</div>';
   const tm = b.boxscore?.teams?.find(x => x.team.id === sideId), pl = b.boxscore?.players?.find(x => x.team.id === sideId)?.statistics?.[0];
   const stat = l => tm?.statistics?.find(s => s.label === l)?.displayValue ?? '–';
   const totals = tm ? `<div class="totals">${[['FG', stat('FG'), stat('Field Goal %')], ['3PT', stat('3PT'), stat('Three Point %')], ['FT', stat('FT'), stat('Free Throw %')], ['REB', stat('Rebounds')], ['AST', stat('Assists')], ['STL', stat('Steals')], ['BLK', stat('Blocks')], ['TO', stat('Turnovers')]].map(([k, v, pct]) => `<span><small>${k}</small><b>${esc(v)}</b>${pct ? `<small>${esc(pct)}%</small>` : ''}</span>`).join('')}</div>` : '';
   const cols = pl?.labels ?? pl?.names ?? [], show = ['MIN', 'PTS', 'REB', 'AST', 'FG', '3PT', 'FT', 'STL', 'BLK', 'TO', '+/-'].filter(c => cols.includes(c));
-  const table = pl ? `<div class="boxwrap"><table class="box"><thead><tr><th>Player</th>${show.map(c => `<th>${c}</th>`).join('')}</tr></thead><tbody>${pl.athletes.map(a => `<tr${a.starter ? ' class="starter"' : ''}><th>${esc(a.athlete.shortName ?? a.athlete.displayName)}</th>${a.didNotPlay || !a.stats?.length ? `<td colspan="${show.length}" class="dnp">${esc(a.reason || 'Did not play')}</td>` : show.map(c => `<td>${esc(a.stats[cols.indexOf(c)])}</td>`).join('')}</tr>`).join('')}</tbody></table></div>` : '';
+  const table = pl ? `<div class="boxwrap"><table class="box"><thead><tr><th>Player</th>${show.map(c => `<th>${c}</th>`).join('')}</tr></thead><tbody>${pl.athletes.map(a => `<tr${a.starter ? ' class="starter"' : ''}><th><span class="who">${face(a.athlete.headshot?.href ?? espnFace(a.athlete.id))}<span>${esc(a.athlete.shortName ?? a.athlete.displayName)}</span></span></th>${a.didNotPlay || !a.stats?.length ? `<td colspan="${show.length}" class="dnp">${esc(a.reason || 'Did not play')}</td>` : show.map(c => `<td>${esc(a.stats[cols.indexOf(c)])}</td>`).join('')}</tr>`).join('')}</tbody></table></div>` : '';
   return head + totals + table;
 }
 function tested(game) {
