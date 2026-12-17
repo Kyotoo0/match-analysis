@@ -29,11 +29,11 @@ const build = list => Promise.all(list.map(async ([game, mod]) => {
       new Promise((_, no) => { timer = setTimeout(() => no(new Error('took too long')), LIMIT); }),
     ]).finally(() => clearTimeout(timer));
     state[game] = { ...latest, updated: Date.now(), error: null };
-    writeStore('state-' + game, { matches: latest.matches, accuracy: latest.accuracy, updated: state[game].updated });
+    writeStore('state-' + game, { matches: latest.matches, accuracy: latest.accuracy, teams: latest.teams, updated: state[game].updated });
     console.log(`${game}: ${latest.matches.length} matches`);
   } catch (e) {
     // Keep showing the last good data for this game.
-    state[game] = { matches: old?.matches ?? [], accuracy: old?.accuracy ?? null, updated: old?.updated ?? null, error: e.message };
+    state[game] = { matches: old?.matches ?? [], accuracy: old?.accuracy ?? null, teams: old?.teams, updated: old?.updated ?? null, error: e.message };
     console.log(`::warning::${game} could not update: ${e.message}`);
   }
 }));
@@ -50,7 +50,7 @@ const failed = Object.values(state).filter(s => s.error).length;
 if (failed === Object.keys(GAMES).length) { console.error('Nothing could be updated; leaving the site as it is.'); process.exit(1); }
 
 const games = {};
-for (const [g, s] of Object.entries(state)) games[g] = { loading: false, note: null, error: s.error, updated: s.updated, accuracy: s.accuracy };
+for (const [g, s] of Object.entries(state)) games[g] = { loading: false, note: null, error: s.error, updated: s.updated, accuracy: s.accuracy, ...(s.teams ? { teams: s.teams } : {}) };
 const matches = Object.values(state).flatMap(s => s.matches).filter(m => m.start > Date.now() - 7 * 60 * MIN).sort((a, b) => a.start - b.start);
 fs.mkdirSync(OUT, { recursive: true });
 for (const f of fs.readdirSync(path.join(ROOT, 'public'))) fs.copyFileSync(path.join(ROOT, 'public', f), path.join(OUT, f));
