@@ -205,6 +205,7 @@ footer { margin-top: 40px; color: var(--faint); font-size: 12.5px; display: grid
 .lg { display: inline-flex; gap: 3px; vertical-align: middle; margin-right: 6px; }
 .lg img, .lg .ph, .ph { width: 18px; height: 18px; border-radius: 5px; object-fit: contain; display: inline-grid; place-items: center; font: 700 9px var(--num); color: #fff; background: var(--bc, #ffffff18); flex: none; }
 .ph { background: var(--bc, #ffffff18); }
+.tlogo { width: 20px; height: 20px; object-fit: contain; flex: none; vertical-align: middle; } /* every team logo is small unless its place says otherwise */
 .team .ph { color: #fff; }
 .row-m .vs .lg { margin: 2px 6px 0 0; }
 
@@ -349,7 +350,7 @@ const hue = s => [...String(s)].reduce((h, c) => (h * 31 + c.charCodeAt(0)) % 36
 const initials = n => (String(n).replace(/[^\p{L}\p{N} ]/gu, '').split(/\s+/).filter(Boolean).map(w => w[0]).join('').slice(0, 2) || String(n).slice(0, 2)).toUpperCase();
 function logo(t) {
   const ph = `<span class="ph" style="--bc:hsl(${hue(t.name)} 50% 36%)">${esc(initials(t.name))}</span>`;
-  return /^https:\/\//.test(t.logo ?? '') ? `<img src="${esc(t.logo)}" alt="" loading="lazy" data-ph="${esc(ph)}" onerror="this.outerHTML=this.dataset.ph">` : ph;
+  return /^https:\/\//.test(t.logo ?? '') ? `<img class="tlogo" src="${esc(t.logo)}" alt="" loading="lazy" data-ph="${esc(ph)}" onerror="this.outerHTML=this.dataset.ph">` : ph;
 }
 const mini = m => `<span class="lg">${logo(m.a)}${logo(m.b)}</span>`;
 function comboCard(c, title, blurb, band, i) {
