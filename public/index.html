@@ -330,13 +330,16 @@ function card(m, i) {
   const say = !has ? `<p class="say">No prediction: ${esc((m.warnings[0] ?? 'not enough past matches').replace(/\.$/, ''))}.</p>`
     : `<p class="say"><b>${fp}% ${esc(fav)}</b>${fp < 55 ? ', close to a coin flip' : ' to win'}.${acc?.pct && acc.pct < 62 ? ` Upsets are common in ${esc(g.name)}.` : ''}</p>`;
   const picks = (m.picks ?? []).slice().sort((x, y) => y.p - x.p).slice(0, 4);
+  // Player and team streaks, such as "19/19 Donovan Mitchell 3+ assists".
+  const trend = (list, name) => list.length ? `<ul class="facts">${list.map(f => fact(f, name)).join('')}</ul>` : '';
+  const more = m.trends.a.length || m.trends.b.length ? `<details data-id="${esc(m.id)}"${open.has(m.id) ? ' open' : ''}><summary>Streaks</summary>${trend(m.trends.a, m.a.name)}${trend(m.trends.b, m.b.name)}</details>` : '';
   return `<article class="card match" style="--c:${g.c};--i:${Math.min(i, 8)}"><div class="top">${tag(m.game, `${m.event && m.event !== g.name ? ` · ${esc(m.event)}` : ''}${m.bo ? ` · Bo${m.bo}` : ''}`)}${status}</div>
     <div class="teams">${team(m.a, 'a', pa)}${team(m.b, 'b', 100 - pa)}</div>
     ${has ? `<div class="bar" role="img" aria-label="${esc(m.a.name)} ${pa}%, ${esc(m.b.name)} ${100 - pa}%"><i class="${favA ? 'f' : ''}" style="width:${pa}%"></i><i class="${favA ? '' : 'f'}" style="width:${100 - pa}%"></i></div>` : ''}
     ${say}${m.live && has ? '<p class="note">Chances were set before the match started, not from the live score.</p>' : ''}
     ${picks.length ? `<div class="mp">${picks.map(p => `<span title="${esc(p.note ?? '')}"><em>${pc(p.p)}%</em>${esc(p.text)}</span>`).join('')}</div>` : ''}
     ${m.builder?.length ? `<div class="bb"><h4><span>Bet builder · ${m.builder.length} picks</span><span>${pc(product(m.builder))}%</span></h4><ol>${m.builder.map(l => `<li><em>${pc(l.p)}%</em>${esc(l.text)}<small>${esc(l.note)}</small></li>`).join('')}</ol></div>` : ''}
-    ${m.warnings.length && has ? `<div class="warn">${m.warnings.map(w => `<span>${esc(w)}</span>`).join('')}</div>` : ''}</article>`;
+    ${m.warnings.length && has ? `<div class="warn">${m.warnings.map(w => `<span>${esc(w)}</span>`).join('')}</div>` : ''}${more}</article>`;
 }
 // Handicaps, NBA first, then each esport under its own heading. PBA is left out.
 function handicaps(list, label) {
