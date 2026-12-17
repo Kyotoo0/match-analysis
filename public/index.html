@@ -330,16 +330,13 @@ function card(m, i) {
   const say = !has ? `<p class="say">No prediction: ${esc((m.warnings[0] ?? 'not enough past matches').replace(/\.$/, ''))}.</p>`
     : `<p class="say"><b>${fp}% ${esc(fav)}</b>${fp < 55 ? ', close to a coin flip' : ' to win'}.${acc?.pct && acc.pct < 62 ? ` Upsets are common in ${esc(g.name)}.` : ''}</p>`;
   const picks = (m.picks ?? []).slice().sort((x, y) => y.p - x.p).slice(0, 4);
-  const why = m.reasons.map(r => `<li>${esc(r.text)}<span>${r.side ? 'Favours ' + esc(r.side === 'a' ? m.a.name : m.b.name) : 'Even'}</span></li>`).join('');
-  const trend = (list, name) => list.length ? `<ul class="facts">${list.map(f => fact(f, name)).join('')}</ul>` : '';
-  const more = why || m.trends.a.length || m.trends.b.length ? `<details data-id="${esc(m.id)}"${open.has(m.id) ? ' open' : ''}><summary>Why</summary>${why ? `<ul class="why">${why}</ul>` : ''}${trend(m.trends.a, m.a.name)}${trend(m.trends.b, m.b.name)}</details>` : '';
   return `<article class="card match" style="--c:${g.c};--i:${Math.min(i, 8)}"><div class="top">${tag(m.game, `${m.event && m.event !== g.name ? ` · ${esc(m.event)}` : ''}${m.bo ? ` · Bo${m.bo}` : ''}`)}${status}</div>
     <div class="teams">${team(m.a, 'a', pa)}${team(m.b, 'b', 100 - pa)}</div>
     ${has ? `<div class="bar" role="img" aria-label="${esc(m.a.name)} ${pa}%, ${esc(m.b.name)} ${100 - pa}%"><i class="${favA ? 'f' : ''}" style="width:${pa}%"></i><i class="${favA ? '' : 'f'}" style="width:${100 - pa}%"></i></div>` : ''}
     ${say}${m.live && has ? '<p class="note">Chances were set before the match started, not from the live score.</p>' : ''}
     ${picks.length ? `<div class="mp">${picks.map(p => `<span title="${esc(p.note ?? '')}"><em>${pc(p.p)}%</em>${esc(p.text)}</span>`).join('')}</div>` : ''}
     ${m.builder?.length ? `<div class="bb"><h4><span>Bet builder · ${m.builder.length} picks</span><span>${pc(product(m.builder))}%</span></h4><ol>${m.builder.map(l => `<li><em>${pc(l.p)}%</em>${esc(l.text)}<small>${esc(l.note)}</small></li>`).join('')}</ol></div>` : ''}
-    ${m.warnings.length && has ? `<div class="warn">${m.warnings.map(w => `<span>${esc(w)}</span>`).join('')}</div>` : ''}${more}</article>`;
+    ${m.warnings.length && has ? `<div class="warn">${m.warnings.map(w => `<span>${esc(w)}</span>`).join('')}</div>` : ''}</article>`;
 }
 // Handicaps, NBA first, then each esport under its own heading. PBA is left out.
 function handicaps(list, label) {
@@ -386,7 +383,7 @@ function today() {
   h += comboCard(c.safe, 'Safest combo', 'The surest picks, one per match.', 'linear-gradient(90deg,#33d69f,#2fd4ff)', 0);
   h += comboCard(c.big, 'Bigger combo', 'More picks for a bigger win, still only strong ones.', 'linear-gradient(90deg,#ffc43d,#ff5a8a)', 1);
   h += `</div><p class="note">Combined chances assume the picks don't affect each other, so each one comes from a different match.</p>`;
-  h += handicaps(soon(24), 'next 24 hours');
+  h += handicaps(soon(12), 'next 12 hours');
   const bbs = soon(24, ['nba']).filter(m => m.builder?.length >= 5).sort((x, y) => product(y.builder) - product(x.builder)).slice(0, 3);
   if (bbs.length) h += `<h2>NBA bet builders <small>5 to 8 player picks in one game, where the matchup leans</small></h2><div class="grid two">${bbs.map(builderCard).join('')}</div><p class="note">${builderNote()}</p>`;
   for (const [cat, label] of [['sports', 'Sports'], ['esports', 'Esports']]) h += `<h2>${label}</h2><div class="grid two">${Object.keys(GAMES).filter(g => GAMES[g].cat === cat).map(tile).join('')}</div>`;
@@ -402,7 +399,7 @@ function category(cat) {
   let h = `<div class="chips" role="group" aria-label="Choose a game"><button data-sub="all" aria-pressed="${sub === 'all'}">All<span class="n">${data.matches.filter(m => games.includes(m.game)).length}</span></button>${games.map(g => `<button data-sub="${g}" aria-pressed="${sub === g}" style="--c:${GAMES[g].c}"><span class="dot"></span>${esc(GAMES[g].name)}<span class="n">${data.matches.filter(m => m.game === g).length}</span></button>`).join('')}</div>`;
   h += `<h2>Best picks</h2><div class="grid two">${shown.map(tile).join('')}</div>${shown.map(tested).join('')}`;
   if (sub === 'nba') h += teamGrid();
-  h += handicaps(data.matches.filter(m => shown.includes(m.game) && !m.live), 'upcoming');
+  h += handicaps(soon(12, shown), 'next 12 hours');
   const list = data.matches.filter(m => shown.includes(m.game)), live = list.filter(m => m.live), next = list.filter(m => !m.live);
   if (live.length) h += `<h2><span class="live">Live now</span></h2><div class="grid two">${live.map(card).join('')}</div>`;
   let cur = '', i = 0;
