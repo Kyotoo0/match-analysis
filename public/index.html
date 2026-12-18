@@ -159,6 +159,7 @@ button.gm:hover { border-color: var(--accent2); }
 .score .mid { display: grid; justify-items: center; color: var(--soft); font-size: 13px; }
 .ttabs { margin-top: 18px; }
 .hc.xp .pc, .mp.xpm em { color: var(--gold); }
+.bbt { display: flex; align-items: center; gap: 8px; font: 700 14px var(--num); margin: 12px 0 0; }
 .ttabs button { flex: 1; justify-content: center; }
 .chips button .ph, .chips button img { width: 20px; height: 20px; }
 .totals { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-top: 12px; }
@@ -409,10 +410,14 @@ function handicaps(list, label) {
 // Expert picks: NBA player lines at about their usual numbers, from steady players.
 // Next 12 hours, or the next day when nothing starts that soon.
 const xpRow = p => `<li style="--c:${GAMES.nba.c}"><span class="pc">${pc(p.p)}%</span><span><b>${esc(p.text)}</b>${p.m ? `<small>${mini(p.m)}${versus(p.m)} · ${when(p.m.start)}</small>` : ''}<small>${esc(p.note)}</small></span></li>`;
-// One expert bet builder per game: its strongest expert picks, one per player.
+// One bet builder per game, players from both teams, one pick per player. Expert
+// picks first; when a game has too few, its strongest regular player picks fill in.
 function expertBuilder(m) {
-  const seen = new Set();
-  return (m.expert ?? []).filter(p => !seen.has(p.who) && seen.add(p.who)).slice(0, 6);
+  const seen = new Set(), out = [], count = { a: 0, b: 0 };
+  const add = (list, limit) => { for (const p of list) { if (out.length >= limit) break; if (seen.has(p.who) || count[p.side] >= 3) continue; seen.add(p.who); count[p.side]++; out.push(p); } };
+  add([...(m.expert ?? [])].sort((x, y) => y.p - x.p), 6);
+  add((m.picks ?? []).filter(p => p.kind === 'player').sort((x, y) => (y.main - x.main) || y.p - x.p), 4);
+  return out;
 }
 function expertPage() {
   let games = soon(12, ['nba']).filter(m => m.expert?.length), label = 'next 12 hours';
@@ -422,11 +427,22 @@ function expertPage() {
   const list = games.flatMap(m => m.expert.slice(0, 2).map(p => ({ ...p, m }))).sort((x, y) => y.p - x.p || y.line - x.line).slice(0, 10);
   if (!list.length) return h + '<div class="empty"><b>No expert picks right now</b>They show up when NBA games are near.</div>';
   h += `<h2>Top expert picks <small>${label}</small></h2><ul class="hc xp">${list.map(xpRow).join('')}</ul>`;
-  const day = soon(24, ['nba']).map(m => [m, expertBuilder(m)]).filter(([, l]) => l.length >= 3);
-  if (day.length) h += `<h2>Expert bet builders <small>one per game, next 24 hours</small></h2><div class="grid two xbb">${day.map(([m, legs], i) => {
-    const p = product(legs);
-    return `<div class="card combo" style="--i:${Math.min(i, 8)};--band:linear-gradient(90deg,#ffc43d,#ff5a8a)"><div class="head">${ring(p, 'var(--gold)', true)}<div><h3>${mini(m)}${versus(m)}</h3><p class="sub">${legs.length} picks · ${when(m.start)}. Wins only if all of them hit, ${oneIn(p)}.</p></div></div><ul class="hc xp">${legs.map(xpRow).join('')}</ul></div>`;
-  }).join('')}</div><p class="note">A long shot by design: each pick is near the player's average, so even steady players miss some.</p>`;
+  // Every NBA game of the day: today's, or the next game day once today's have all started.
+  const up = data.matches.filter(m => m.game === 'nba' && !m.live && m.start > Date.now());
+  const gameDay = up.length ? day(up[0].start).split(',')[0] : '';
+  const all = up.filter(m => day(m.start).split(',')[0] === gameDay).map(m => [m, expertBuilder(m)]).filter(([, l]) => l.length >= 2);
+  if (all.length) {
+    h += `<h2>Expert bet builders <small>every game of the day · one pick per player, both teams</small></h2>`;
+    let cur = '';
+    all.forEach(([m, legs], i) => {
+      const d = day(m.start).split(',')[0];
+      if (d !== cur) { h += `${cur ? '</div>' : ''}<h3 class="gh" style="--c:${GAMES.nba.c}"><span class="dot"></span>${esc(d)}<small>${all.filter(([x]) => day(x.start).split(',')[0] === d).length} games</small></h3><div class="grid two xbb">`; cur = d; }
+      const p = product(legs), side = s => legs.filter(l => l.side === s);
+      const block = s => side(s).length ? `<h5 class="bbt">${logo(m[s])}${esc(m[s].name)}</h5><ul class="hc xp">${side(s).map(l => xpRow(l.kind === 'expert' ? l : { ...l, note: l.note + ' · safer pick' })).join('')}</ul>` : '';
+      h += `<div class="card combo" style="--i:${Math.min(i, 8)};--band:linear-gradient(90deg,#ffc43d,#ff5a8a)"><div class="head">${ring(p, 'var(--gold)', true)}<div><h3>${mini(m)}${versus(m)}</h3><p class="sub">${legs.length} picks · ${when(m.start)}. Wins only if all of them hit, ${oneIn(p)}.</p></div></div>${block('a')}${block('b')}</div>`;
+    });
+    h += `</div><p class="note">A long shot by design: expert picks sit near each player's average, so even steady players miss some. Picks marked "safer pick" fill in where a team has too few steady players.</p>`;
+  }
   return h;
 }
 function builderCard(m, i) {
