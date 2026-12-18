@@ -65,7 +65,7 @@ h2 small { font: 400 13px "Segoe UI", system-ui, sans-serif; color: var(--soft);
 .hero::after { content: ""; position: absolute; right: -60px; top: -60px; width: 220px; height: 220px; border-radius: 50%; background: radial-gradient(circle, #ffffff22, transparent 70%); pointer-events: none; }
 .hero h2 { margin: 0 0 4px; font-size: 24px; }
 .hero p { color: #c9d3ff; font-size: 14px; max-width: 60ch; }
-.grid { display: grid; gap: 14px; }
+.grid { display: grid; gap: 14px; align-items: start; }
 @media (min-width: 700px) { .grid.two { grid-template-columns: 1fr 1fr; } }
 .card { background: linear-gradient(180deg, #1b2548d9, #151d3bd9); border: 1px solid var(--line); border-radius: var(--r); padding: 16px; position: relative; animation: rise .45s both; animation-delay: calc(var(--i, 0) * 45ms); min-width: 0; }
 @keyframes rise { from { opacity: 0; transform: translateY(10px); } }
@@ -139,7 +139,6 @@ details.match[open] .tap::after { transform: rotate(180deg); }
 .pcts b { font: 700 17px var(--num); color: var(--ink); }
 .sub5 { font: 700 12px var(--num); text-transform: uppercase; letter-spacing: .5px; color: var(--faint); margin: 14px 0 0; }
 .sides { display: grid; gap: 10px; margin-top: 6px; }
-@media (min-width: 700px) { .sides { grid-template-columns: 1fr 1fr; } }
 .side { background: #ffffff08; border-radius: 12px; padding: 10px; }
 .side h5 { display: flex; align-items: center; gap: 8px; font: 700 14px var(--num); }
 .games { display: grid; gap: 6px; }
@@ -185,7 +184,7 @@ details[open] summary::after { content: " ▴"; }
 .why li { background: #ffffff0a; border-radius: 9px; padding: 8px 10px; font-size: 13.5px; display: flex; justify-content: space-between; gap: 10px; }
 .why span { color: var(--soft); font-size: 12px; white-space: nowrap; }
 .facts { list-style: none; padding: 0; display: grid; gap: 8px; margin-top: 8px; }
-.fact { display: grid; grid-template-columns: 52px 1fr auto; gap: 10px; align-items: center; font-size: 13.5px; }
+.fact { display: grid; grid-template-columns: 52px minmax(0, 1fr) auto; gap: 10px; align-items: center; font-size: 13.5px; }
 .fact .r { font: 700 16px var(--num); }
 .strip { display: flex; gap: 2px; }
 .strip i { width: 6px; height: 16px; border-radius: 2px; background: #ffffff18; }
@@ -286,6 +285,7 @@ const TABS = {
   today: ['Today', '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l2.6 5.6 6.1.7-4.5 4.2 1.2 6L12 16.6 6.6 19.5l1.2-6L3.3 9.3l6.1-.7z"/></svg>'],
   sports: ['Sports', '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3v18M5.6 5.6c3.4 3 3.4 9.8 0 12.8M18.4 5.6c-3.4 3-3.4 9.8 0 12.8"/></svg>'],
   esports: ['Esports', '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 8h10a4 4 0 014 4v2.5a2.5 2.5 0 01-4.5 1.5L15 14H9l-1.5 2A2.5 2.5 0 013 14.5V12a4 4 0 014-4z"/><path d="M8 11v3M6.5 12.5h3M15.5 12h.01M17.5 13.5h.01"/></svg>'],
+  expert: ['Expert', '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.2"/></svg>'],
 };
 const KIND = { win: 'Winner', handicap: 'Handicap', maps: 'Total maps', length: 'Map length', total: 'Total points', player: 'Player' };
 const $ = id => document.getElementById(id);
@@ -391,7 +391,6 @@ function card(m, i) {
     <div class="teams">${team(m.a, 'a')}${team(m.b, 'b')}</div><span class="tap">Chances, picks${m.builder?.length ? ', bet builder' : ''}${streaks ? ', streaks' : ''}</span></summary>
     <div class="mbody">${pcts}${say}${m.live && has ? '<p class="note">Chances were set before the match started, not from the live score.</p>' : ''}
     ${picks.length ? `<h5 class="sub5">Picks</h5><div class="mp">${picks.map(p => `<span title="${esc(p.note ?? '')}"><em>${pc(p.p)}%</em>${esc(p.text)}</span>`).join('')}</div>` : ''}
-    ${m.expert?.length ? `<h5 class="sub5">Expert picks · riskier</h5><div class="mp xpm">${m.expert.map(p => `<span title="${esc(p.note)}"><em>${pc(p.p)}%</em>${esc(p.text)}</span>`).join('')}</div>` : ''}
     ${m.builder?.length ? `<div class="bb"><h4><span>Bet builder · ${m.builder.length} picks</span><span>${pc(product(m.builder))}%</span></h4><ol>${m.builder.map(l => `<li><em>${pc(l.p)}%</em>${esc(l.text)}<small>${esc(l.note)}</small></li>`).join('')}</ol></div>` : ''}
     ${m.warnings.length && has ? `<div class="warn">${m.warnings.map(w => `<span>${esc(w)}</span>`).join('')}</div>` : ''}
     ${streaks ? `<h5 class="sub5">Streaks</h5><div class="sides">${streaks}</div>` : ''}</div></details>`;
@@ -409,14 +408,26 @@ function handicaps(list, label) {
 }
 // Expert picks: NBA player lines at about their usual numbers, from steady players.
 // Next 12 hours, or the next day when nothing starts that soon.
-function expertPicks() {
-  let games = soon(12, ['nba']).filter(m => m.expert?.length);
-  let label = 'next 12 hours';
+const xpRow = p => `<li style="--c:${GAMES.nba.c}"><span class="pc">${pc(p.p)}%</span><span><b>${esc(p.text)}</b>${p.m ? `<small>${mini(p.m)}${versus(p.m)} · ${when(p.m.start)}</small>` : ''}<small>${esc(p.note)}</small></span></li>`;
+// One expert bet builder per game: its strongest expert picks, one per player.
+function expertBuilder(m) {
+  const seen = new Set();
+  return (m.expert ?? []).filter(p => !seen.has(p.who) && seen.add(p.who)).slice(0, 6);
+}
+function expertPage() {
+  let games = soon(12, ['nba']).filter(m => m.expert?.length), label = 'next 12 hours';
   if (!games.length) { games = soon(24, ['nba']).filter(m => m.expert?.length); label = 'next 24 hours'; }
-  const list = games.flatMap(m => m.expert.slice(0, 2).map(p => ({ ...p, m }))).sort((x, y) => y.p - x.p || y.line - x.line).slice(0, 10);
-  if (!list.length) return '';
   const t = data.games.nba.accuracy?.expert;
-  return `<h2>Expert picks <small>${label} · riskier, pays more</small></h2><ul class="hc xp">${list.map(p => `<li style="--c:${GAMES.nba.c}"><span class="pc">${pc(p.p)}%</span><span><b>${esc(p.text)}</b><small>${mini(p.m)}${versus(p.m)} · ${when(p.m.start)}</small><small>${esc(p.note)}</small></span></li>`).join('')}</ul><p class="note">Lines at about each player's average, picked only from players who rarely fall far short of it. They miss more often than the other picks${t?.n ? `: in testing on ${t.n} past picks, ${t.pct}% hit` : ''}.</p>`;
+  let h = `<section class="hero"><h2>Expert picks</h2><p>NBA player lines at about each player's average, picked only from players who rarely fall far short of it. They pay more and miss more often${t?.n ? `: in testing on ${t.n} past picks, ${t.pct}% hit` : ''}.</p></section>`;
+  const list = games.flatMap(m => m.expert.slice(0, 2).map(p => ({ ...p, m }))).sort((x, y) => y.p - x.p || y.line - x.line).slice(0, 10);
+  if (!list.length) return h + '<div class="empty"><b>No expert picks right now</b>They show up when NBA games are near.</div>';
+  h += `<h2>Top expert picks <small>${label}</small></h2><ul class="hc xp">${list.map(xpRow).join('')}</ul>`;
+  const day = soon(24, ['nba']).map(m => [m, expertBuilder(m)]).filter(([, l]) => l.length >= 3);
+  if (day.length) h += `<h2>Expert bet builders <small>one per game, next 24 hours</small></h2><div class="grid two xbb">${day.map(([m, legs], i) => {
+    const p = product(legs);
+    return `<div class="card combo" style="--i:${Math.min(i, 8)};--band:linear-gradient(90deg,#ffc43d,#ff5a8a)"><div class="head">${ring(p, 'var(--gold)', true)}<div><h3>${mini(m)}${versus(m)}</h3><p class="sub">${legs.length} picks · ${when(m.start)}. Wins only if all of them hit, ${oneIn(p)}.</p></div></div><ul class="hc xp">${legs.map(xpRow).join('')}</ul></div>`;
+  }).join('')}</div><p class="note">A long shot by design: each pick is near the player's average, so even steady players miss some.</p>`;
+  return h;
 }
 function builderCard(m, i) {
   const p = product(m.builder);
@@ -510,7 +521,6 @@ function today() {
   h += comboCard(c.big, 'Bigger combo', 'More picks for a bigger win, still only strong ones.', 'linear-gradient(90deg,#ffc43d,#ff5a8a)', 1);
   h += `</div><p class="note">Combined chances assume the picks don't affect each other, so each one comes from a different match.</p>`;
   h += handicaps(soon(12), 'next 12 hours');
-  h += expertPicks();
   const bbs = soon(24, ['nba']).filter(m => m.builder?.length >= 5).sort((x, y) => product(y.builder) - product(x.builder)).slice(0, 3);
   if (bbs.length) h += `<h2>NBA bet builders <small>5 to 8 player picks in one game, where the matchup leans</small></h2><div class="grid two">${bbs.map(builderCard).join('')}</div><p class="note">${builderNote()}</p>`;
   for (const [cat, label] of [['sports', 'Sports'], ['esports', 'Esports']]) h += `<h2>${label}</h2><div class="grid two">${Object.keys(GAMES).filter(g => GAMES[g].cat === cat).map(tile).join('')}</div>`;
@@ -527,7 +537,6 @@ function category(cat) {
   h += `<h2>Best picks</h2><div class="grid two">${shown.map(tile).join('')}</div>${shown.map(tested).join('')}`;
   if (sub === 'nba') h += teamGrid();
   h += handicaps(soon(12, shown), 'next 12 hours');
-  if (shown.includes('nba')) h += expertPicks();
   const list = data.matches.filter(m => shown.includes(m.game)), live = list.filter(m => m.live), next = list.filter(m => !m.live);
   if (live.length) h += `<h2><span class="live">Live now</span></h2><div class="grid two">${live.map(card).join('')}</div>`;
   let cur = '', i = 0;
@@ -549,7 +558,7 @@ function render() {
   const here = view === 'team' || view === 'game' ? 'sports' : view;
   const tabs = Object.entries(TABS).map(([k, [label, icon]]) => `<button data-view="${k}"${k === here ? ' aria-current="page"' : ''}>${icon}<span>${label}</span></button>`).join('');
   if ($('tabs').dataset.h !== tabs) { $('tabs').innerHTML = tabs; $('tabs').dataset.h = tabs; }
-  const html = view === 'today' ? today() : view === 'team' ? teamPage() : view === 'game' ? gamePage() : category(view);
+  const html = view === 'today' ? today() : view === 'expert' ? expertPage() : view === 'team' ? teamPage() : view === 'game' ? gamePage() : category(view);
   if (html !== last) { $('main').innerHTML = html; last = html; }
 }
 function go(v, s = 'all') {
