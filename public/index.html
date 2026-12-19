@@ -389,12 +389,13 @@ function card(m, i) {
   const side = s => m.trends[s].length ? `<div class="side"><h5>${logo(m[s])}${esc(m[s].name)}</h5><ul class="facts">${m.trends[s].map(f => fact(f, m[s].name)).join('')}</ul></div>` : '';
   const streaks = side('a') + side('b');
   return `<details class="card match" data-id="${esc(m.id)}" style="--c:${g.c};--i:${Math.min(i, 8)}"${open.has(m.id) ? ' open' : ''}><summary class="mhead"><div class="top">${tag(m.game, `${m.event && m.event !== g.name ? ` · ${esc(m.event)}` : ''}${m.bo ? ` · Bo${m.bo}` : ''}`)}${status}</div>
-    <div class="teams">${team(m.a, 'a')}${team(m.b, 'b')}</div><span class="tap">Chances, picks${m.builder?.length ? ', bet builder' : ''}${streaks ? ', streaks' : ''}</span></summary>
+    <div class="teams">${team(m.a, 'a')}${team(m.b, 'b')}</div><span class="tap">Stats</span></summary>
     <div class="mbody">${pcts}${say}${m.live && has ? '<p class="note">Chances were set before the match started, not from the live score.</p>' : ''}
     ${picks.length ? `<h5 class="sub5">Picks</h5><div class="mp">${picks.map(p => `<span title="${esc(p.note ?? '')}"><em>${pc(p.p)}%</em>${esc(p.text)}</span>`).join('')}</div>` : ''}
+    ${streaks ? `<h5 class="sub5">Streaks</h5><div class="sides">${streaks}</div>` : ''}
     ${m.builder?.length ? `<div class="bb"><h4><span>Bet builder · ${m.builder.length} picks</span><span>${pc(product(m.builder))}%</span></h4><ol>${m.builder.map(l => `<li><em>${pc(l.p)}%</em>${esc(l.text)}<small>${esc(l.note)}</small></li>`).join('')}</ol></div>` : ''}
     ${m.warnings.length && has ? `<div class="warn">${m.warnings.map(w => `<span>${esc(w)}</span>`).join('')}</div>` : ''}
-    ${streaks ? `<h5 class="sub5">Streaks</h5><div class="sides">${streaks}</div>` : ''}</div></details>`;
+</div></details>`;
 }
 // Handicaps, NBA first, then each esport under its own heading. PBA is left out.
 function handicaps(list, label) {
